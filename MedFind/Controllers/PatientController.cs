@@ -12,13 +12,20 @@ namespace MedFind
 
         public DataTable GetAreas()
         {
-            throw new NotImplementedException();
+            string query = "SELECT area_id, name, city FROM Area ORDER BY name";
+            return Db.Query(query);
         }
 
         // Search by brand or active ingredient; areaId null = all areas
-        public DataTable SearchMedicine(string text, int? areaId)
+        public DataTable SearchMedicine(string text)
         {
-            throw new NotImplementedException();
+            string query = "SELECT m.medicine_id, m.name, i.name AS ingredient, m.strength, m.form," +
+                           "       m.requires_prescription, m.in_shortage " +
+                           "FROM Medicine m, ActiveIngredient i " +
+                           "WHERE m.ingredient_id = i.ingredient_id " +
+                           "AND (m.name LIKE '%' + @text + '%' OR i.name LIKE '%' + @text + '%' )" +
+                           "ORDER BY m.name";
+            return Db.Query(query, Db.P("@text", text));
         }
 
         // Pharmacies that have this medicine available
