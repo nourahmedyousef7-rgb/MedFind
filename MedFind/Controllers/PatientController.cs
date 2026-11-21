@@ -31,7 +31,22 @@ namespace MedFind
         // Pharmacies that have this medicine available
         public DataTable GetStockForMedicine(int medicineId, int? areaId)
         {
-            throw new NotImplementedException();
+            string query = "SELECT p.pharmacy_id, p.name AS pharmacy, a.name AS area, p.address, p.phone, " +
+                   "       s.available, s.price, " +
+                   "       (SELECT ROUND(AVG(rt.stars * 1.0), 1) " +
+                   "        FROM Rating rt, Reservation r " +
+                   "        WHERE rt.reservation_id = r.reservation_id " +
+                   "          AND r.pharmacy_id = p.pharmacy_id) AS avg_rating " +
+                   "FROM AvailableStock s, Pharmacy p, Area a " +
+                   "WHERE s.pharmacy_id = p.pharmacy_id " +
+                   "  AND p.area_id = a.area_id " +
+                   "  AND s.medicine_id = @medicine " +
+                   "  AND (@area IS NULL OR p.area_id = @area) " +
+                   "  AND p.approved = 1 " +
+                   "  AND s.available > 0 " +
+                   "  AND s.expiry_date > CAST(SYSDATETIME() AS DATE) " +
+                   "ORDER BY s.price";
+            return Db.Query(query, Db.P("@medicine", medicineId), Db.P("@area", areaId));
         }
 
         public DataTable GetAlternatives(int medicineId)
