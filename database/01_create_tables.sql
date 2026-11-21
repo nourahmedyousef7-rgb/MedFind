@@ -1,5 +1,6 @@
 --01_create_tables
-
+USE MedFind
+GO
 CREATE TABLE Area (
   area_id   INT IDENTITY(1,1) PRIMARY KEY,
   name      VARCHAR(60)  NOT NULL,
