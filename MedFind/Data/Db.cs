@@ -1,5 +1,4 @@
-// Data/Db.cs  - Kareem (Member 1)
-// Every screen talks to the database only through this class (full code in the handoff, section 7)
+// Data/Db.cs  - every screen talks to the database only through this class
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -8,39 +7,62 @@ namespace MedFind
 {
     public static class Db
     {
-        // "localhost" by default; a member whose SQL Server is different puts its name
-        // in server.txt next to the .exe (bin\Debug, ignored by Git)
-        public static readonly string ConnStr = "";
+        // Server name: "localhost" by default; a member whose SQL Server is different
+        // puts their server name in server.txt (in bin\Debug, ignored by Git)
+        static readonly string Server =
+            System.IO.File.Exists("server.txt")
+                ? System.IO.File.ReadAllText("server.txt").Trim()
+                : "localhost";
 
-        // SELECT: returns the rows (empty table if none)
+        public static readonly string ConnStr =
+            $"Server={Server};Database=MedFind;Integrated Security=True;";
+
         public static DataTable Query(string sql, params SqlParameter[] ps)
         {
-            throw new NotImplementedException();
+            using (var con = new SqlConnection(ConnStr))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.AddRange(ps);
+                var table = new DataTable();
+                new SqlDataAdapter(cmd).Fill(table);
+                return table;
+            }
         }
 
-        // INSERT, UPDATE, DELETE: returns the number of rows affected
         public static int Execute(string sql, params SqlParameter[] ps)
         {
-            throw new NotImplementedException();
+            using (var con = new SqlConnection(ConnStr))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.AddRange(ps);
+                con.Open();
+                return cmd.ExecuteNonQuery();      // number of rows affected
+            }
         }
 
-        // One value (COUNT, SUM, OUTPUT INSERTED.id)
         public static object Scalar(string sql, params SqlParameter[] ps)
         {
-            throw new NotImplementedException();
+            using (var con = new SqlConnection(ConnStr))
+            using (var cmd = new SqlCommand(sql, con))
+            {
+                cmd.Parameters.AddRange(ps);
+                con.Open();
+                return cmd.ExecuteScalar();
+            }
         }
 
-        // Inside a transaction: same connection and transaction for every statement
+        // Used inside a transaction: same connection and transaction for every statement
         public static int Execute(SqlConnection con, SqlTransaction tx,
                                   string sql, params SqlParameter[] ps)
         {
-            throw new NotImplementedException();
+            using (var cmd = new SqlCommand(sql, con, tx))
+            {
+                cmd.Parameters.AddRange(ps);
+                return cmd.ExecuteNonQuery();
+            }
         }
 
-        // Parameter helper: null becomes DBNull
         public static SqlParameter P(string name, object value)
-        {
-            throw new NotImplementedException();
-        }
+            => new SqlParameter(name, value ?? DBNull.Value);
     }
 }

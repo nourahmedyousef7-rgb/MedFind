@@ -1,0 +1,9 @@
+--00_reset.sq1: Wipes and Rebuilds the database
+IF DB_ID('MedFind') IS NOT NULL
+BEGIN
+	ALTER DATABASE MedFind SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+	DROP DATABASE MedFind;
+END
+GO
+CREATE DATABASE MedFind;
+GO
