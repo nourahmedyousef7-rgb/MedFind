@@ -50,11 +50,145 @@
     <Compile Include="Controllers\DistributorController.cs" />
     <Compile Include="Controllers\PatientController.cs" />
     <Compile Include="Controllers\PharmacistController.cs" />
+    <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\Session.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Account\ApprovalsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Account\ApprovalsForm.Designer.cs">
+      <DependentUpon>ApprovalsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Account\CatalogForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Account\CatalogForm.Designer.cs">
+      <DependentUpon>CatalogForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Account\ChangePasswordForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Account\ChangePasswordForm.Designer.cs">
+      <DependentUpon>ChangePasswordForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Account\LoginForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Account\LoginForm.Designer.cs">
+      <DependentUpon>LoginForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Account\SignUpForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Account\SignUpForm.Designer.cs">
+      <DependentUpon>SignUpForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Account\UsersForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Account\UsersForm.Designer.cs">
+      <DependentUpon>UsersForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Distributor\IncomingOrdersForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Distributor\IncomingOrdersForm.Designer.cs">
+      <DependentUpon>IncomingOrdersForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Distributor\OrderHistoryForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Distributor\OrderHistoryForm.Designer.cs">
+      <DependentUpon>OrderHistoryForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Distributor\ProductsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Distributor\ProductsForm.Designer.cs">
+      <DependentUpon>ProductsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Distributor\ReportsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Distributor\ReportsForm.Designer.cs">
+      <DependentUpon>ReportsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\AlertsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\AlertsForm.Designer.cs">
+      <DependentUpon>AlertsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\AlternativesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\AlternativesForm.Designer.cs">
+      <DependentUpon>AlternativesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\AreasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\AreasForm.Designer.cs">
+      <DependentUpon>AreasForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\MyReservationsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\MyReservationsForm.Designer.cs">
+      <DependentUpon>MyReservationsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\ProfileForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\ProfileForm.Designer.cs">
+      <DependentUpon>ProfileForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\ReportR2Form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\ReportR2Form.Designer.cs">
+      <DependentUpon>ReportR2Form.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\ReserveForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\ReserveForm.Designer.cs">
+      <DependentUpon>ReserveForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Patient\SearchForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\SearchForm.Designer.cs">
+      <DependentUpon>SearchForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\OrderForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\OrderForm.Designer.cs">
+      <DependentUpon>OrderForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\PharmacyOrdersForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\PharmacyOrdersForm.Designer.cs">
+      <DependentUpon>PharmacyOrdersForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\PharmacyReservationsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\PharmacyReservationsForm.Designer.cs">
+      <DependentUpon>PharmacyReservationsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\StockForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Pharmacist\StockForm.Designer.cs">
+      <DependentUpon>StockForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
