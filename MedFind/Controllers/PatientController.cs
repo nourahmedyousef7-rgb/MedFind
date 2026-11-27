@@ -44,9 +44,36 @@ namespace MedFind
             return Db.Query(query, Db.P("@medicine", medicineId), Db.P("@area", areaId));
         }
 
-        public DataTable GetAlternatives(int medicineId)
+        public DataTable GetAlternatives(int medicineId, int? areaId)
         {
-            throw new NotImplementedException();
+            // First half: alternatives that at least one pharmacy has, counted per medicine
+            string query = "SELECT M.medicine_id, M.name, M.strength, M.form, Count(*) AS pharmacies " +
+                           "FROM MedicineAlternative X, Medicine M, PharmacyAvailability S, Pharmacy P " +
+                           "WHERE X.alternative_id = M.medicine_id " +
+                           "  AND S.medicine_id = M.medicine_id " +
+                           "  AND S.pharmacy_id = P.pharmacy_id " +
+                           "  AND X.medicine_id = @medicine " +
+                           "  AND P.approved = 1 " +
+                           "  AND (@area IS NULL OR P.area_id = @area) " +
+                           "GROUP BY M.medicine_id, M.name, M.strength, M.form " +
+
+                           "UNION " +
+
+                           // Second half: alternatives that no pharmacy has, shown with 0
+                           "SELECT M.medicine_id, M.name, M.strength, M.form, 0 " +
+                           "FROM MedicineAlternative X, Medicine M " +
+                           "WHERE X.alternative_id = M.medicine_id " +
+                           "  AND X.medicine_id = @medicine " +
+                           "  AND NOT EXISTS (SELECT * " +
+                           "                  FROM PharmacyAvailability S, Pharmacy P " +
+                           "                  WHERE S.pharmacy_id = P.pharmacy_id " +
+                           "                    AND S.Medicine_id = M.medicine_id " +
+                           "                    AND P.approved = 1 " +
+                           "                    AND (@area IS NULL OR P.area_id = @area)) " +
+
+                           "ORDER BY pharmacies DESC"; //from medicines found in most pharmacies (most available first)
+
+            return Db.Query(query, Db.P("@medicine", medicineId), Db.P("@area", areaId));
         }
 
         // ---------- Reservations ----------
