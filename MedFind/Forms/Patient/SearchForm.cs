@@ -189,6 +189,20 @@ namespace MedFind
             }
         }
 
+        private void LoadAlternatives(int medicineId)
+        {
+            int? areaId = null;
+            if (comboBox1.SelectedValue != null && comboBox1.SelectedValue != DBNull.Value)
+                areaId = Convert.ToInt32(comboBox1.SelectedValue);
+
+            dataGridView3.DataSource = ctrl.GetAlternatives(medicineId, areaId);
+            dataGridView3.Columns["medicine_id"].Visible = false;
+            dataGridView3.Columns["name"].HeaderText = "Medicine";
+            dataGridView3.Columns["strength"].HeaderText = "Strength";
+            dataGridView3.Columns["form"].HeaderText = "Form";
+            dataGridView3.Columns["pharmacies"].HeaderText = "Pharmacies nearby";
+        }
+
         private void dataGridView1_SelectionChanged(object sender, EventArgs e)
         {
             if (dataGridView1.SelectedRows.Count == 0)
@@ -199,6 +213,7 @@ namespace MedFind
             string name = row.Cells["name"].Value + " " + row.Cells["strength"].Value;
 
             LoadStock(medicineId, name);
+            LoadAlternatives(medicineId);
         }
 
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
@@ -207,6 +222,22 @@ namespace MedFind
             if (dataGridView1.SelectedRows.Count == 0) return;
 
             DataGridViewRow row = dataGridView1.SelectedRows[0];
+            int medicineId = Convert.ToInt32(row.Cells["medicine_id"].Value);
+            string name = row.Cells["name"].Value + " " + row.Cells["strength"].Value;
+
+            LoadStock(medicineId, name);
+            LoadAlternatives(medicineId);
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            if (dataGridView3.CurrentRow == null)
+            {
+                MessageBox.Show("Choose an alternative first.");
+                return;
+            }
+
+            DataGridViewRow row = dataGridView3.CurrentRow;
             int medicineId = Convert.ToInt32(row.Cells["medicine_id"].Value);
             string name = row.Cells["name"].Value + " " + row.Cells["strength"].Value;
 
