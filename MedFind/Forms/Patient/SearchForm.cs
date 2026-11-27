@@ -278,5 +278,9 @@ namespace MedFind
             LoadStock(currentMedicineId, currentMedicineName); //refresh since 'available' goes down
         }
 
+        private void button4_Click(object sender, EventArgs e) //temp test
+        {
+            new MyReservationsForm().ShowDialog();
+        }
     }
 }

@@ -202,6 +202,9 @@
     <EmbeddedResource Include="Forms\Account\MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Patient\MyReservationsForm.resx">
+      <DependentUpon>MyReservationsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Patient\ReserveForm.resx">
       <DependentUpon>ReserveForm.cs</DependentUpon>
     </EmbeddedResource>

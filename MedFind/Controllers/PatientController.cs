@@ -141,12 +141,22 @@ namespace MedFind
 
         public DataTable GetMyReservations()
         {
-            throw new NotImplementedException();
+            string query = "SELECT R.reservation_id, M.name AS medicine, M.strength, P.name AS pharmacy, " +
+                           "       R.quantity, R.created_at, R.deadline, R.status " +
+                           "FROM Reservation R, Medicine M, Pharmacy P " +
+                           "WHERE R.medicine_id = M.medicine_id " +
+                           "  AND R.pharmacy_id = P.pharmacy_id " +
+                           "  AND R.patient_id = @pat " +
+                           "ORDER BY R.created_at DESC";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
         public int CancelReservation(int reservationId)
         {
-            throw new NotImplementedException();
+            string query = "UPDATE Reservation SET status = 'Cancelled' " +
+                           "WHERE reservation_id = @id AND patient_id = @pat " +
+                           "  AND status = 'Active' AND deadline > GETDATE()";
+            return Db.Execute(query, Db.P("@id", reservationId), Db.P("@pat", Session.UserId));
         }
 
         // ---------- Profile ----------
