@@ -166,9 +166,9 @@ namespace MedFind
             this.label5.ForeColor = System.Drawing.Color.Red;
             this.label5.Location = new System.Drawing.Point(90, 317);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(60, 23);
+            this.label5.Size = new System.Drawing.Size(15, 23);
             this.label5.TabIndex = 12;
-            this.label5.Text = "label 5";
+            this.label5.Text = " ";
             // 
             // SearchForm
             // 

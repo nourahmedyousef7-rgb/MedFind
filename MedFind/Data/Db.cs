@@ -71,6 +71,26 @@ namespace MedFind
                 return cmd.ExecuteScalar();
             }
         }
+
+        // Db.cs: runs several statements as one transaction.
+        // work returns true to commit, false to roll back; any error also rolls back.
+        public static bool InTransaction(Func<SqlConnection, SqlTransaction, bool> work)
+        {
+            using (var con = new SqlConnection(ConnStr))
+            {
+                con.Open();
+                using (var tx = con.BeginTransaction())
+                {
+                    try
+                    {
+                        if (work(con, tx)) { tx.Commit(); return true; }
+                        tx.Rollback();
+                        return false;
+                    }
+                    catch { tx.Rollback(); throw; }
+                }
+            }
+        }
         public static SqlParameter P(string name, object value)
             => new SqlParameter(name, value ?? DBNull.Value);
     }
