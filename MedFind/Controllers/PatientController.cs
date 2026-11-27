@@ -163,12 +163,27 @@ namespace MedFind
 
         public DataTable GetProfile()
         {
-            throw new NotImplementedException();
+            string query = "SELECT P.full_name, P.phone, U.area_id " +
+                   "FROM Patient P, [User] U " +
+                   "WHERE P.user_id = U.user_id AND P.user_id = @pat";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
-        public int UpdateProfile(string fullName, string phone, int? areaId)
+        // Name and phone are in Patient, the area is in [User]: both change together that's why it's a transaction
+        public bool UpdateProfile(string fullName, string phone, int areaId)
         {
-            throw new NotImplementedException();
+            return Db.InTransaction((con, tx) =>
+            {
+                int a = Db.Execute(con, tx,
+                    "UPDATE Patient SET full_name = @name, phone = @phone WHERE user_id = @pat",
+                    Db.P("@name", fullName), Db.P("@phone", phone), Db.P("@pat", Session.UserId));
+
+                int b = Db.Execute(con, tx,
+                    "UPDATE [User] SET area_id = @area WHERE user_id = @pat",
+                    Db.P("@area", areaId), Db.P("@pat", Session.UserId));
+
+                return a == 1 && b == 1;      // both rows changed: commit; otherwise roll back
+            });
         }
 
         // ---------- Availability alerts ----------
