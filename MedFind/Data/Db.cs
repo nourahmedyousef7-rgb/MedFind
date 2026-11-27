@@ -62,6 +62,15 @@ namespace MedFind
             }
         }
 
+        public static object Scalar(SqlConnection con, SqlTransaction tx,
+                            string sql, params SqlParameter[] ps)
+        {
+            using (var cmd = new SqlCommand(sql, con, tx))
+            {
+                cmd.Parameters.AddRange(ps);
+                return cmd.ExecuteScalar();
+            }
+        }
         public static SqlParameter P(string name, object value)
             => new SqlParameter(name, value ?? DBNull.Value);
     }
