@@ -70,9 +70,21 @@ namespace MedFind
             throw new NotImplementedException();
         }
 
-        public bool ChangePassword(string oldPassword, string newPassword)
+        public string ChangePassword(string oldPassword, string newPassword)
         {
-            throw new NotImplementedException();
+            if (Session.IsGuest)
+                return "Log in first.";
+            object stored = Db.Scalar("SELECT password_hash FROM [User] WHERE user_id = @u", Db.P("@u", Session.UserId));
+            if(stored == null)
+            {
+                return "Your account couldn't be found. Log in again.";
+            }
+            if (!PasswordHasher.Verify(oldPassword, (string)stored))
+                return "Your current Password is wrong";
+            int changed = Db.Execute("UPDATE [USER] SET password_hash = @hash WHERE user_id = @id", Db.P("@hash", PasswordHasher.Hash(newPassword)), Db.P("@id", Session.UserId));
+            if (changed == 0)
+                return "Your passqword couldn't be changed.";
+            return null;
         }
 
         // ---------- Sign up (transaction) ----------
