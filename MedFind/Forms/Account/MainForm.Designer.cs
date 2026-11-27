@@ -50,7 +50,7 @@
             this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlTop.Location = new System.Drawing.Point(0, 0);
             this.pnlTop.Name = "pnlTop";
-            this.pnlTop.Size = new System.Drawing.Size(800, 50);
+            this.pnlTop.Size = new System.Drawing.Size(1082, 50);
             this.pnlTop.TabIndex = 0;
             // 
             // pnlRight
@@ -61,7 +61,7 @@
             this.pnlRight.Controls.Add(this.btnChangePassword);
             this.pnlRight.Controls.Add(this.btnLogout);
             this.pnlRight.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlRight.Location = new System.Drawing.Point(300, 0);
+            this.pnlRight.Location = new System.Drawing.Point(582, 0);
             this.pnlRight.Name = "pnlRight";
             this.pnlRight.Size = new System.Drawing.Size(500, 50);
             this.pnlRight.TabIndex = 1;
@@ -144,7 +144,7 @@
             this.pnlMenu.Location = new System.Drawing.Point(0, 50);
             this.pnlMenu.Name = "pnlMenu";
             this.pnlMenu.Padding = new System.Windows.Forms.Padding(10);
-            this.pnlMenu.Size = new System.Drawing.Size(263, 400);
+            this.pnlMenu.Size = new System.Drawing.Size(263, 553);
             this.pnlMenu.TabIndex = 1;
             this.pnlMenu.WrapContents = false;
             // 
@@ -153,18 +153,20 @@
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(263, 50);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(537, 400);
+            this.pnlContent.Size = new System.Drawing.Size(819, 553);
             this.pnlContent.TabIndex = 2;
             // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(1082, 603);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlMenu);
             this.Controls.Add(this.pnlTop);
+            this.MinimumSize = new System.Drawing.Size(1000, 650);
             this.Name = "MainForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "MEDFIND";
             this.pnlTop.ResumeLayout(false);
             this.pnlTop.PerformLayout();
