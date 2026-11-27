@@ -186,7 +186,7 @@ namespace MedFind
             return Db.Execute(alertInsertion, Db.P("@pat", Session.UserId), Db.P("@m", medicineId), Db.P("@a", areaId));
         }
 
-        //get the patient user's active alerts, newest first
+        //get the patient user's active alerts that nothing in their area has yet, newest first
         public DataTable GetMyAlerts()
         {
             string query = "SELECT AL.alert_id, M.name, M.strength, AR.name AS area, AL.created_at " +
@@ -194,6 +194,12 @@ namespace MedFind
                            "WHERE AL.medicine_id = M.Medicine_id " +
                            "  AND AL.area_id = AR.area_id " +
                            "  AND AL.patient_id = @pat AND AL.active = 1 " +
+                           "  AND NOT EXISTS (SELECT * " + // nothing in their area has
+                   "                  FROM PharmacyAvailability S, Pharmacy P " +
+                   "                  WHERE S.pharmacy_id = P.pharmacy_id " +
+                   "                    AND S.medicine_id = AL.medicine_id " +
+                   "                    AND P.area_id = AL.area_id " +
+                   "                    AND P.approved = 1) " +
                            "ORDER BY AL.created_at DESC";
             return Db.Query(query, Db.P("@pat", Session.UserId));
         }
@@ -221,6 +227,18 @@ namespace MedFind
                            "  AND AL.patient_id = @pat AND AL.active = 1 AND P.approved = 1 " +
                            "ORDER BY M.name, S.min_price";
             return Db.Query(query, Db.P("@pat", Session.UserId));
+        }
+
+        // Number of alerts currently back in stock (for "Notifications (n)" on the patient menu)
+        public int GetNotificationCount()
+        {
+            string query = "SELECT COUNT(DISTINCT AL.alert_id) " +
+                           "FROM AvailabilityAlert AL, Pharmacy P, PharmacyAvailability S " +
+                           "WHERE AL.area_id = P.area_id " +
+                           "  AND S.pharmacy_id = P.pharmacy_id " +
+                           "  AND S.medicine_id = AL.medicine_id " +
+                           "  AND AL.patient_id = @pat AND AL.active = 1 AND P.approved = 1";
+            return (int)Db.Scalar(query, Db.P("@pat", Session.UserId));
         }
 
         // ---------- Ratings ----------

@@ -282,7 +282,7 @@ namespace MedFind
 
         private void button4_Click(object sender, EventArgs e) //temp test
         {
-            new MyReservationsForm().ShowDialog();
+            new AlertsForm().ShowDialog();
         }
 
         private void notifBtn_Click(object sender, EventArgs e)
