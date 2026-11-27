@@ -3,6 +3,7 @@
 // Forms call these methods; this class talks to the database only through Db.
 using System;
 using System.Data;
+using System.Data.SqlClient;
 
 namespace MedFind
 {
@@ -60,6 +61,10 @@ namespace MedFind
             return null;
         }
 
+        bool UsernameTaken(string username)
+        {
+            return (int)Db.Scalar("SELECT COUNT(*) FROM [User] WHERE username = @u", Db.P("@u", username)) > 0;
+        }
         public void Logout()
         {
             throw new NotImplementedException();
@@ -72,23 +77,114 @@ namespace MedFind
 
         // ---------- Sign up (transaction) ----------
 
-        public bool SignUpPatient(string username, string password, int areaId,
+        public DataTable GetAreas()
+        {
+            return Db.Query("SELECT area_id, name FROM Area ORDER BY name");
+        }
+
+        public DataTable GetApprovedPharmacies()
+        {
+            DataTable p = Db.Query(
+                "SELECT pharmacy_id, name, area_id FROM Pharmacy WHERE approved = 1 ORDER BY name");
+            DataTable a = Db.Query("SELECT area_id, name FROM Area");
+            p.Columns.Add("label", typeof(string));
+            foreach (DataRow r in p.Rows)
+                foreach (DataRow ar in a.Rows)
+                    if ((int)ar["area_id"] == (int)r["area_id"])
+                        r["label"] = r["name"] + " - " + ar["name"];
+            return p;
+        }
+        public string SignUpPatient(string username, string password, int areaId,
                                   string fullName, string phone)
         {
-            throw new NotImplementedException();
+            if (UsernameTaken(username))
+                return "This username is already taken.";
+            string hash = PasswordHasher.Hash(password);
+            bool ok = Db.InTransaction(delegate (SqlConnection con, SqlTransaction tx)
+            {
+                Db.Execute(con, tx,
+                    "INSERT INTO [User] (username,password_hash,role,area_id)" +
+                    "VALUES (@u, @h, 'Patient', @a)",
+                    Db.P("@u", username), Db.P("@h", hash), Db.P("@a", areaId));
+                int id = (int)Db.Scalar(con, tx,
+                    "SELECT user_id FROM [User] WHERE username = @u", Db.P("@u", username));
+                Db.Execute(con, tx,
+                    "INSERT INTO Patient (user_id, full_name, phone) VALUES (@id, @n, @p)",
+                    Db.P("@id", id), Db.P("@n", fullName),
+                    Db.P("@p", phone == "" ? null : phone));
+                return true;
+            });
+            return ok ? null : "Sign up failed. Please try again.";
         }
 
-        public bool SignUpPharmacist(string username, string password, int areaId,
-                                     string fullName, string pharmacyName,
-                                     string address, string phone, string openingHours)
+        public string SignUpPharmacistNew(string username, string password, string fullName,string pharmacyName, string address, int areaId, string phone, string hours)
         {
-            throw new NotImplementedException();
+
+            if (UsernameTaken(username)) return "This username is already taken.";
+            string hash = PasswordHasher.Hash(password);
+
+            bool ok = Db.InTransaction(delegate (SqlConnection con, SqlTransaction tx)
+            {
+                Db.Execute(con, tx,
+                    "INSERT INTO Pharmacy (name, address, area_id, phone, opening_hours) " +
+                    "VALUES (@n, @ad, @a, @p, @h)",
+                    Db.P("@n", pharmacyName), Db.P("@ad", address), Db.P("@a", areaId),
+                    Db.P("@p", phone == "" ? null : phone),
+                    Db.P("@h", hours == "" ? null : hours));
+                int phId = (int)Db.Scalar(con, tx, "SELECT MAX(pharmacy_id) FROM Pharmacy");
+
+                Db.Execute(con, tx,
+                    "INSERT INTO [User] (username, password_hash, role) VALUES (@u, @h, 'Pharmacist')",
+                    Db.P("@u", username), Db.P("@h", hash));
+                int id = (int)Db.Scalar(con, tx,
+                    "SELECT user_id FROM [User] WHERE username = @u", Db.P("@u", username));
+                Db.Execute(con, tx,
+                    "INSERT INTO Pharmacist (user_id, full_name, pharmacy_id) VALUES (@id, @n, @p)",
+                    Db.P("@id", id), Db.P("@n", fullName), Db.P("@p", phId));
+                return true;
+            });
+            return ok ? null : "Sign up failed. Please try again.";
         }
 
-        public bool SignUpDistributor(string username, string password, int areaId,
+        public string SignUpPharmacistJoin(string username, string password, string fullName, int pharmacyId)
+        {
+            if (UsernameTaken(username)) return "This username is already taken.";
+            string hash = PasswordHasher.Hash(password);
+
+            bool ok = Db.InTransaction(delegate (SqlConnection con, SqlTransaction tx)
+            {
+                Db.Execute(con, tx,
+                    "INSERT INTO [User] (username, password_hash, role) VALUES (@u, @h, 'Pharmacist')",
+                    Db.P("@u", username), Db.P("@h", hash));
+                int id = (int)Db.Scalar(con, tx,
+                    "SELECT user_id FROM [User] WHERE username = @u", Db.P("@u", username));
+                Db.Execute(con, tx,   // approved defaults to 0 (pending)
+                    "INSERT INTO Pharmacist (user_id, full_name, pharmacy_id) VALUES (@id, @n, @p)",
+                    Db.P("@id", id), Db.P("@n", fullName), Db.P("@p", pharmacyId));
+                return true;
+            });
+            return ok ? null : "Sign up failed. Please try again.";
+        }
+        public string SignUpDistributor(string username, string password,
                                       string companyName, string phone)
         {
-            throw new NotImplementedException();
+            if (UsernameTaken(username)) return "This username is already taken.";
+            string hash = PasswordHasher.Hash(password);
+
+            bool ok = Db.InTransaction(delegate (SqlConnection con, SqlTransaction tx)
+            {
+                Db.Execute(con, tx,
+                    "INSERT INTO [User] (username, password_hash, role) VALUES (@u, @h, 'Distributor')",
+                    Db.P("@u", username), Db.P("@h", hash));
+                int id = (int)Db.Scalar(con, tx,
+                    "SELECT user_id FROM [User] WHERE username = @u", Db.P("@u", username));
+                Db.Execute(con, tx,   // approved defaults to 0 (pending)
+                    "INSERT INTO Distributor (user_id, company_name, phone) VALUES (@id, @c, @p)",
+                    Db.P("@id", id), Db.P("@c", companyName),
+                    Db.P("@p", phone == "" ? null : phone));
+                return true;
+            });
+            return ok ? null : "Sign up failed. Please try again.";
         }
 
         // ---------- Catalog ----------
