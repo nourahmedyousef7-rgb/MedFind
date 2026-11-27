@@ -202,6 +202,7 @@ namespace MedFind
             this.notifBtn.TabIndex = 14;
             this.notifBtn.Text = "Notify me";
             this.notifBtn.UseVisualStyleBackColor = true;
+            this.notifBtn.Visible = false;
             this.notifBtn.Click += new System.EventHandler(this.notifBtn_Click);
             // 
             // SearchForm
