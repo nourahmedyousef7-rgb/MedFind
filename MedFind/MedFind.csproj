@@ -51,6 +51,7 @@
     <Compile Include="Controllers\PatientController.cs" />
     <Compile Include="Controllers\PharmacistController.cs" />
     <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\PasswordHasher.cs" />
     <Compile Include="Data\Session.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>

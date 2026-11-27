@@ -88,18 +88,63 @@ namespace MedFind
 
         }
 
+        // Fills the lower grid (dataGridView2) with every approved pharmacy that has the
+        // chosen medicine available, in the area picked in the dropdown.
+        // Called when the user selects a medicine in the upper grid, and again when they
+        // change the area, so the list always matches both choices.
         private void LoadStock(int medicineId, string medicineName)
         {
-            // area from the dropdown: null means "All areas"
+            // ---------- 1. Read the area from the dropdown ----------
+            // The dropdown's first row is "All areas", whose hidden value is DBNull.
+            // areaId stays null in that case, and the controller's query then skips the
+            // area condition (@area IS NULL) and searches every area.
+            // For a real area, SelectedValue holds its area_id, so we convert it to an int.
             int? areaId = null;
             if (comboBox1.SelectedValue != null && comboBox1.SelectedValue != DBNull.Value)
                 areaId = Convert.ToInt32(comboBox1.SelectedValue);
 
+            // ---------- 2. Get the pharmacies from the database ----------
+            // One row per pharmacy, read from the PharmacyAvailability and PharmacyRating views.
+            // Each row has the pharmacy's details, how many boxes are available, the cheapest
+            // and most expensive batch prices (min_price, max_price), the largest single batch
+            // (max_batch_available), and the average rating (avg_rating, NULL if none yet).
             DataTable stock = ctrl.GetStockForMedicine(medicineId, areaId);
+
+            // ---------- 3. Build the price text shown to the user ----------
+            // Each delivery (batch) has its own printed price, so one pharmacy may sell the
+            // same medicine at two prices. We add a new text column, "price", and fill it
+            // row by row: a single price when all batches cost the same ("96.00"), or a
+            // range when they differ ("96.00 - 104.00").
+            // This is done here in C# so the SQL query stays simple.
+            stock.Columns.Add("price", typeof(string));
+            foreach (DataRow r in stock.Rows)
+            {
+                decimal min = Convert.ToDecimal(r["min_price"]);
+                decimal max = Convert.ToDecimal(r["max_price"]);
+                if (min == max)
+                    r["price"] = min.ToString("0.00");
+                else
+                    r["price"] = min.ToString("0.00") + " - " + max.ToString("0.00");
+            }
+
+            // ---------- 4. Show the table in the grid ----------
+            // The grid creates one column for every column in the DataTable.
             dataGridView2.DataSource = stock;
 
+            // ---------- 5. Hide the columns the user shouldn't see ----------
+            // pharmacy_id: users never see IDs, but the row keeps it so the Reserve
+            //   button can tell which pharmacy was chosen.
+            // min_price / max_price: already combined into the "price" text column.
+            // max_batch_available: the most boxes one reservation can take (each
+            //   reservation comes from a single batch). Kept for the Reserve dialog,
+            //   which uses it as the maximum quantity.
             dataGridView2.Columns["pharmacy_id"].Visible = false;
+            dataGridView2.Columns["min_price"].Visible = false;
+            dataGridView2.Columns["max_price"].Visible = false;
+            dataGridView2.Columns["max_batch_available"].Visible = false;
 
+            // ---------- 6. Readable column titles ----------
+            // Replace the database column names with the words users see.
             dataGridView2.Columns["pharmacy"].HeaderText = "Pharmacy";
             dataGridView2.Columns["area"].HeaderText = "Area";
             dataGridView2.Columns["address"].HeaderText = "Address";
@@ -108,8 +153,28 @@ namespace MedFind
             dataGridView2.Columns["price"].HeaderText = "Price (EGP)";
             dataGridView2.Columns["avg_rating"].HeaderText = "Rating";
 
+            // ---------- 7. Display tweaks ----------
+            // "price" was added last, so it would appear at the far right.
+            // DisplayIndex is a column's position on screen; this moves Price to sit
+            // right after Available. The data itself doesn't change.
+            dataGridView2.Columns["price"].DisplayIndex = dataGridView2.Columns["available"].DisplayIndex + 1;
+
+            // The rating is already rounded in the view, but SQL Server still sends it
+            // with six decimal places (4.300000). "0.0" shows exactly one: 4.3.
+            dataGridView2.Columns["avg_rating"].DefaultCellStyle.Format = "0.0";
+
+            // A pharmacy nobody has rated yet has a NULL rating, which would show as an
+            // empty cell. NullValue replaces it with readable text.
+            dataGridView2.Columns["avg_rating"].DefaultCellStyle.NullValue = "No ratings";
+
+            // ---------- 8. Messages above and below the grid ----------
+            // label4 names the medicine whose pharmacies are listed, e.g.
+            // "Pharmacies with Concor 5 mg:".
             label4.Text = "Pharmacies with " + medicineName + ":";
 
+            // label5 explains an empty result. The wording depends on whether an area
+            // was chosen: "Notify me" only makes sense for a specific area, because an
+            // alert is always for one medicine in one area.
             if (stock.Rows.Count == 0)
             {
                 if (areaId.HasValue)
@@ -119,7 +184,8 @@ namespace MedFind
             }
             else
             {
-                label5.Text = "";      // clear the old message when there are results
+                // Clear any message left over from the previous search.
+                label5.Text = "";
             }
         }
 

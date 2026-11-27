@@ -31,21 +31,16 @@ namespace MedFind
         // Pharmacies that have this medicine available
         public DataTable GetStockForMedicine(int medicineId, int? areaId)
         {
-            string query = "SELECT p.pharmacy_id, p.name AS pharmacy, a.name AS area, p.address, p.phone, " +
-                   "       s.available, s.price, " +
-                   "       (SELECT ROUND(AVG(rt.stars * 1.0), 1) " +
-                   "        FROM Rating rt, Reservation r " +
-                   "        WHERE rt.reservation_id = r.reservation_id " +
-                   "          AND r.pharmacy_id = p.pharmacy_id) AS avg_rating " +
-                   "FROM AvailableStock s, Pharmacy p, Area a " +
-                   "WHERE s.pharmacy_id = p.pharmacy_id " +
-                   "  AND p.area_id = a.area_id " +
-                   "  AND s.medicine_id = @medicine " +
-                   "  AND (@area IS NULL OR p.area_id = @area) " +
-                   "  AND p.approved = 1 " +
-                   "  AND s.available > 0 " +
-                   "  AND s.expiry_date > CAST(SYSDATETIME() AS DATE) " +
-                   "ORDER BY s.price";
+            string query = "SELECT P.pharmacy_id, P.name AS pharmacy, A.name AS area, P.address, P.phone, " +
+                   "       S.available, S.min_price, S.max_price, S.max_batch_available, R.avg_rating " +
+                   "FROM PharmacyAvailability S, Pharmacy P, Area A, PharmacyRating R " +
+                   "WHERE S.pharmacy_id = P.pharmacy_id " +
+                   "  AND P.area_id = A.area_id " +
+                   "  AND P.pharmacy_id = R.pharmacy_id " +
+                   "  AND S.medicine_id = @medicine " +
+                   "  AND (@area IS NULL OR P.area_id = @area) " +
+                   "  AND P.approved = 1 " +
+                   "ORDER BY S.min_price";
             return Db.Query(query, Db.P("@medicine", medicineId), Db.P("@area", areaId));
         }
 
