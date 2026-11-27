@@ -31,6 +31,7 @@ namespace MedFind
             this.label4 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
             this.button4 = new System.Windows.Forms.Button();
+            this.notifBtn = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView3)).BeginInit();
@@ -187,11 +188,22 @@ namespace MedFind
             this.button4.UseVisualStyleBackColor = true;
             this.button4.Click += new System.EventHandler(this.button4_Click);
             // 
+            // notifBtn
+            // 
+            this.notifBtn.Location = new System.Drawing.Point(205, 503);
+            this.notifBtn.Name = "notifBtn";
+            this.notifBtn.Size = new System.Drawing.Size(103, 32);
+            this.notifBtn.TabIndex = 14;
+            this.notifBtn.Text = "Notify me";
+            this.notifBtn.UseVisualStyleBackColor = true;
+            this.notifBtn.Click += new System.EventHandler(this.notifBtn_Click);
+            // 
             // SearchForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 23F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(900, 768);
+            this.Controls.Add(this.notifBtn);
             this.Controls.Add(this.button4);
             this.Controls.Add(this.label5);
             this.Controls.Add(this.label4);
@@ -235,5 +247,6 @@ namespace MedFind
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Button button4;
+        private System.Windows.Forms.Button notifBtn;
     }
 }

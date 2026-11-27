@@ -175,23 +175,52 @@ namespace MedFind
 
         public int AddAlert(int medicineId, int areaId)
         {
-            throw new NotImplementedException();
+            string checkActiveAlerts = "SELECT Count(*) FROM AvailabilityAlert " +
+                                       "WHERE patient_id = @pat AND medicine_id = @m AND area_id = @a AND active = 1";
+
+            int activeAlerts = (int)Db.Scalar(checkActiveAlerts, Db.P("@pat", Session.UserId), Db.P("@m", medicineId), Db.P("@a", areaId));
+            if (activeAlerts > 0) return 0; // if there is already an active alert
+
+            string alertInsertion = "INSERT INTO AvailabilityAlert (patient_id, medicine_id, area_id) " +
+                                    "VALUES (@pat, @m, @a)";
+            return Db.Execute(alertInsertion, Db.P("@pat", Session.UserId), Db.P("@m", medicineId), Db.P("@a", areaId));
         }
 
+        //get the patient user's active alerts, newest first
         public DataTable GetMyAlerts()
         {
-            throw new NotImplementedException();
+            string query = "SELECT AL.alert_id, M.name, M.strength, AR.name AS area, AL.created_at " +
+                           "FROM AvailabilityAlert AL, Medicine M, Area AR " +
+                           "WHERE AL.medicine_id = M.Medicine_id " +
+                           "  AND AL.area_id = AR.area_id " +
+                           "  AND AL.patient_id = @pat AND AL.active = 1 " +
+                           "ORDER BY AL.created_at DESC";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
+        //Dismiss or cancell an alert; it stays in the table as history (inactive)
         public int RemoveAlert(int alertId)
         {
-            throw new NotImplementedException();
+            string query = "UPDATE AvailabilityAlert SET active = 0 WHERE alert_id = @id AND patient_id = @pat";
+            return Db.Execute(query, Db.P("@id", alertId), Db.P("@pat", Session.UserId));
         }
 
         // Active alerts whose medicine is now available in that area
+        // one row per alert and pharmacy that has it
         public DataTable GetNotifications()
         {
-            throw new NotImplementedException();
+            string query = "SELECT AL.alert_id, M.medicine_id, M.name, M.strength, AR.name AS area, " +
+                           "       P.pharmacy_id, P.name AS pharmacy, S.available, " +
+                           "       S.min_price, S.max_price, S.max_batch_available " +
+                           "FROM AvailabilityAlert AL, Medicine M, Area AR, Pharmacy P, PharmacyAvailability S " +
+                           "WHERE AL.medicine_id = M.medicine_id " +
+                           "  AND AL.area_id = AR.area_id " +
+                           "  AND AL.area_id = P.area_id " +
+                           "  AND S.pharmacy_id = P.pharmacy_id " +
+                           "  AND S.medicine_id = AL.medicine_id " +
+                           "  AND AL.patient_id = @pat AND AL.active = 1 AND P.approved = 1 " +
+                           "ORDER BY M.name, S.min_price";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
         // ---------- Ratings ----------
