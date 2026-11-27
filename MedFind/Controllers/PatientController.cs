@@ -79,9 +79,64 @@ namespace MedFind
         // ---------- Reservations ----------
 
         // Returns rows affected: 0 = not enough available
-        public int Reserve(int pharmacyId, int medicineId, int quantity)
+        public int Reserve(int pharmacyId, int medicineId, int qty, int? alertId = null)
         {
-            throw new NotImplementedException();
+            string batchSelection =
+                "SELECT batch_no, price, expiry_date FROM AvailableStock " +
+                "WHERE pharmacy_id = @p AND medicine_id = @m " +
+                "AND available >= @q AND expiry_date > GETDATE() " +
+                "ORDER BY expiry_date";
+
+            DataTable b = Db.Query(batchSelection, Db.P("@p", pharmacyId), Db.P("@m", medicineId), Db.P("@q", qty));
+
+            if (b.Rows.Count == 0) return 0;
+
+            //batch number of the one with earliest expiry date
+            int chosenBatch = (int)b.Rows[0]["batch_no"]; 
+
+            int resId = 0;
+            string resInsertion;
+            string resIdSelection;
+            string leftCountSelection;
+            int left;
+            string alertUpdate;
+            bool ok = Db.InTransaction((con, tx) =>
+            {
+                //Insert the reservation then read back its ID
+                resInsertion = "INSERT INTO Reservation (patient_id, pharmacy_id, medicine_id, batch_no, " +
+                     "quantity, deadline) VALUES (@pat, @p, @m, @b, @q, @d)";
+
+                Db.Execute(con, tx, resInsertion,
+                    Db.P("@pat", Session.UserId), Db.P("@p", pharmacyId),
+                    Db.P("@m", medicineId), Db.P("@b", chosenBatch), Db.P("@q", qty),
+                    Db.P("@q", qty), Db.P("@d", DateTime.Now.AddHours(24)));
+
+                resIdSelection = "SELECT MAX(reservation_id) FROM Reservation " +
+                                 "WHERE patient_id = @pat";
+
+                resId = (int)Db.Scalar(con, tx, resIdSelection, Db.P("@pat", Session.UserId));
+
+                //if someone else took the same boxes at the same moment: roll back
+                leftCountSelection = "SELECT available FROM AvailableStock " +
+                                     "WHERE pharmacy_id = @p AND medicine_id = @m AND batch_no = @b";
+
+                left = (int)Db.Scalar(con, tx, leftCountSelection,
+                       Db.P("@p", pharmacyId), Db.P("@m", medicineId), Db.P("@b", chosenBatch));
+
+                if (left < 0) return false;
+
+                //reserving from a notification (if the alert "leads to" this reservation
+                if (alertId != null)
+                {
+                    alertUpdate = "UPDATE AvailabilityAlert SET reservation_id = @r, active = 0 " +
+                                  "WHERE alert_id = @a AND patient_id = @pat";
+
+                    Db.Execute(con, tx, alertUpdate, Db.P("@r", resId), Db.P("@a", alertId), Db.P("@pat", Session.UserId));
+                }
+                return true;
+                });
+
+            return ok ? resId : 0;
         }
 
         public DataTable GetMyReservations()

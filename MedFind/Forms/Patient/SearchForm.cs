@@ -9,6 +9,8 @@ namespace MedFind
     public partial class SearchForm : Form
     {
         PatientController ctrl = new PatientController();
+        int currentMedicineId;
+        string currentMedicineName;
 
         public SearchForm()
         {
@@ -94,6 +96,8 @@ namespace MedFind
         // change the area, so the list always matches both choices.
         private void LoadStock(int medicineId, string medicineName)
         {
+            currentMedicineId = medicineId;
+            currentMedicineName = medicineName;
             // ---------- 1. Read the area from the dropdown ----------
             // The dropdown's first row is "All areas", whose hidden value is DBNull.
             // areaId stays null in that case, and the controller's query then skips the
@@ -242,6 +246,35 @@ namespace MedFind
             string name = row.Cells["name"].Value + " " + row.Cells["strength"].Value;
 
             LoadStock(medicineId, name);
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (Session.IsGuest)
+            {
+                MessageBox.Show("Log in or sign up to reserve");
+                return;
+            }
+
+            if (dataGridView2.CurrentRow == null)
+            {
+                MessageBox.Show("Choose a pharmacy first.");
+                return;
+            }
+
+            DataGridViewRow row = dataGridView2.CurrentRow;
+
+            int pharmacyId = Convert.ToInt32(row.Cells["pharmacy_id"].Value);
+            string pharmacyName = row.Cells["pharmacy"].Value.ToString();
+            int maxQty = Convert.ToInt32(row.Cells["max_batch_available"].Value);
+
+            ReserveForm f = new ReserveForm(pharmacyId, pharmacyName, currentMedicineId, currentMedicineName, maxQty, null);
+
+            //the patient can't click anything on the search form while the Reserve window is open.
+            //The code also pauses on this line until the window closes, then continues with the next line.
+            f.ShowDialog();
+
+            LoadStock(currentMedicineId, currentMedicineName); //refresh since 'available' goes down
         }
 
         // TODO: add event handlers here; all SQL goes in PatientController
