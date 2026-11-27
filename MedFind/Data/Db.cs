@@ -92,6 +92,8 @@ namespace MedFind
             }
         }
         public static SqlParameter P(string name, object value)
-            => new SqlParameter(name, value ?? DBNull.Value);
+        {
+            return new SqlParameter(name, value ?? DBNull.Value);
+        }   
     }
 }
