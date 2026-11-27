@@ -13,7 +13,51 @@ namespace MedFind
         // Fills Session on success; returns an error message, or null if OK
         public string Login(string username, string password)
         {
-            DataTable t = Db.Query("SELECT user_id,password_hash,role,area_id,active FROM User" + "WHERE username = ")
+            DataTable t = Db.Query("SELECT user_id, password_hash, role, area_id, active " +
+                "FROM [User] " +  
+                "WHERE username = @username", Db.P("@username", username));
+
+            if (t.Rows.Count == 0 || !PasswordHasher.Verify(password, (string)t.Rows[0]["password_hash"]))
+                return "Wrong Username or Password.";
+
+            DataRow row = t.Rows[0];
+            if ((bool)row["active"] == false)
+                return "This account has been deactivated";
+
+            int userId = (int)row["user_id"];
+            string role = (string)row["role"];
+            int? pharmacyId = null;
+
+            if (role == "Pharmacist")
+            {
+                DataTable p = Db.Query("SELECT pharmacy_id, approved FROM Pharmacist WHERE user_id = @id", Db.P("@id", userId));
+                if (p.Rows.Count == 0)
+                    return "Wrong Username or Password.";
+                int userApproved = (int)p.Rows[0]["approved"];
+                int phID = (int)p.Rows[0]["pharmacy_id"];
+
+                object pa = Db.Scalar("SELECT approved FROM Pharmacy WHERE pharmacy_id = @id", Db.P("@id", phID));
+                if (pa == null)
+                    return "Wrong Username or Password.";
+                if (userApproved == 2 || (int)pa == 2)
+                    return "Your registration was rejected.";
+                if (userApproved != 1 || (int)pa != 1)
+                    return "Waiting for admin approval.";
+                pharmacyId = phID;
+            }
+            else if(role == "Distributor")
+            {
+                object a = Db.Scalar("SELECT approved FROM Distributor WHERE user_id = @id", Db.P("@id", userId));
+                if (a == null) return "Wrong Username or Password.";
+                if ((int)a == 2) return "Your registration was rejected.";
+                if ((int)a != 1) return "Waiting for admin approval.";
+            }
+            Session.UserId = userId;
+            Session.Username = username;
+            Session.Role = role;
+            Session.AreaId = row["area_id"] == DBNull.Value ? (int?)null : (int)row["area_id"];
+            Session.PharmacyId = pharmacyId;
+            return null;
         }
 
         public void Logout()
