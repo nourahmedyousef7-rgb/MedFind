@@ -13,7 +13,7 @@ namespace MedFind
         // Fills Session on success; returns an error message, or null if OK
         public string Login(string username, string password)
         {
-            throw new NotImplementedException();
+            DataTable t = Db.Query("SELECT user_id,password_hash,role,area_id,active FROM User" + "WHERE username = ")
         }
 
         public void Logout()
