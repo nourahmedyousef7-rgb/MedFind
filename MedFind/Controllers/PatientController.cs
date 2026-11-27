@@ -175,23 +175,70 @@ namespace MedFind
 
         public int AddAlert(int medicineId, int areaId)
         {
-            throw new NotImplementedException();
+            string checkActiveAlerts = "SELECT Count(*) FROM AvailabilityAlert " +
+                                       "WHERE patient_id = @pat AND medicine_id = @m AND area_id = @a AND active = 1";
+
+            int activeAlerts = (int)Db.Scalar(checkActiveAlerts, Db.P("@pat", Session.UserId), Db.P("@m", medicineId), Db.P("@a", areaId));
+            if (activeAlerts > 0) return 0; // if there is already an active alert
+
+            string alertInsertion = "INSERT INTO AvailabilityAlert (patient_id, medicine_id, area_id) " +
+                                    "VALUES (@pat, @m, @a)";
+            return Db.Execute(alertInsertion, Db.P("@pat", Session.UserId), Db.P("@m", medicineId), Db.P("@a", areaId));
         }
 
+        //get the patient user's active alerts that nothing in their area has yet, newest first
         public DataTable GetMyAlerts()
         {
-            throw new NotImplementedException();
+            string query = "SELECT AL.alert_id, M.name, M.strength, AR.name AS area, AL.created_at " +
+                           "FROM AvailabilityAlert AL, Medicine M, Area AR " +
+                           "WHERE AL.medicine_id = M.Medicine_id " +
+                           "  AND AL.area_id = AR.area_id " +
+                           "  AND AL.patient_id = @pat AND AL.active = 1 " +
+                           "  AND NOT EXISTS (SELECT * " + // nothing in their area has
+                   "                  FROM PharmacyAvailability S, Pharmacy P " +
+                   "                  WHERE S.pharmacy_id = P.pharmacy_id " +
+                   "                    AND S.medicine_id = AL.medicine_id " +
+                   "                    AND P.area_id = AL.area_id " +
+                   "                    AND P.approved = 1) " +
+                           "ORDER BY AL.created_at DESC";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
+        //Dismiss or cancell an alert; it stays in the table as history (inactive)
         public int RemoveAlert(int alertId)
         {
-            throw new NotImplementedException();
+            string query = "UPDATE AvailabilityAlert SET active = 0 WHERE alert_id = @id AND patient_id = @pat";
+            return Db.Execute(query, Db.P("@id", alertId), Db.P("@pat", Session.UserId));
         }
 
         // Active alerts whose medicine is now available in that area
+        // one row per alert and pharmacy that has it
         public DataTable GetNotifications()
         {
-            throw new NotImplementedException();
+            string query = "SELECT AL.alert_id, M.medicine_id, M.name, M.strength, AR.name AS area, " +
+                           "       P.pharmacy_id, P.name AS pharmacy, S.available, " +
+                           "       S.min_price, S.max_price, S.max_batch_available " +
+                           "FROM AvailabilityAlert AL, Medicine M, Area AR, Pharmacy P, PharmacyAvailability S " +
+                           "WHERE AL.medicine_id = M.medicine_id " +
+                           "  AND AL.area_id = AR.area_id " +
+                           "  AND AL.area_id = P.area_id " +
+                           "  AND S.pharmacy_id = P.pharmacy_id " +
+                           "  AND S.medicine_id = AL.medicine_id " +
+                           "  AND AL.patient_id = @pat AND AL.active = 1 AND P.approved = 1 " +
+                           "ORDER BY M.name, S.min_price";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
+        }
+
+        // Number of alerts currently back in stock (for "Notifications (n)" on the patient menu)
+        public int GetNotificationCount()
+        {
+            string query = "SELECT COUNT(DISTINCT AL.alert_id) " +
+                           "FROM AvailabilityAlert AL, Pharmacy P, PharmacyAvailability S " +
+                           "WHERE AL.area_id = P.area_id " +
+                           "  AND S.pharmacy_id = P.pharmacy_id " +
+                           "  AND S.medicine_id = AL.medicine_id " +
+                           "  AND AL.patient_id = @pat AND AL.active = 1 AND P.approved = 1";
+            return (int)Db.Scalar(query, Db.P("@pat", Session.UserId));
         }
 
         // ---------- Ratings ----------
@@ -199,12 +246,36 @@ namespace MedFind
         // Collected reservations that have no rating yet
         public DataTable GetReservationsToRate()
         {
-            throw new NotImplementedException();
+            string query = "SELECT R.reservation_id, M.name AS medicine, P.name AS pharmacy " +
+                           "FROM Reservation R, Medicine M, Pharmacy P " +
+                           "WHERE R.medicine_id = M.medicine_id " +
+                           "  AND R.medicine_id = M.medicine_id " +
+                           "  AND R.pharmacy_id = P.pharmacy_id " +
+                           "  AND R.patient_id = @pat " +
+                           "  AND R.status = 'Collected' " +
+                           "  AND NOT EXISTS (SELECT * FROM Rating T " +
+                                             "WHERE T.reservation_id = R.reservation_id)";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
         public int AddRating(int reservationId, int stars, string comment)
         {
-            throw new NotImplementedException();
+            string checkCanBeRated =
+                "SELECT COUNT(*) FROM Reservation R " +
+                "WHERE R.reservation_id = @id AND R.patient_id = @pat AND R.status = 'Collected' " +
+                "  AND NOT EXISTS (SELECT * FROM Rating T WHERE T.reservation_id = R.reservation_id)";
+
+            int allowed = (int)Db.Scalar(checkCanBeRated,
+                Db.P("@id", reservationId), Db.P("@pat", Session.UserId));
+
+            if (allowed == 0) return 0;
+
+            string ratingInsertion =
+                "INSERT INTO Rating (reservation_id, stars, comment)" +
+                "VALUES (@id, @stars, @comment)";
+
+            return Db.Execute(ratingInsertion,
+                              Db.P("@id", reservationId), Db.P("@stars", stars), Db.P("@comment", comment));
         }
 
         // ---------- Areas screen (admin) ----------

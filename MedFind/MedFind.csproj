@@ -155,6 +155,12 @@
     <Compile Include="Forms\Patient\ProfileForm.Designer.cs">
       <DependentUpon>ProfileForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\Patient\RateForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Patient\RateForm.Designer.cs">
+      <DependentUpon>RateForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\Patient\ReportR2Form.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -202,11 +208,17 @@
     <EmbeddedResource Include="Forms\Account\MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Patient\AlertsForm.resx">
+      <DependentUpon>AlertsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Account\SignUpForm.resx">
       <DependentUpon>SignUpForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Patient\MyReservationsForm.resx">
       <DependentUpon>MyReservationsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Patient\RateForm.resx">
+      <DependentUpon>RateForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Patient\ReserveForm.resx">
       <DependentUpon>ReserveForm.cs</DependentUpon>

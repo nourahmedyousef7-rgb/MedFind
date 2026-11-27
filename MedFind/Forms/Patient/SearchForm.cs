@@ -2,6 +2,7 @@
 // Search by brand or ingredient, area filter, stock per pharmacy, alternatives (guests too)
 using System;
 using System.Data;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace MedFind
@@ -15,7 +16,7 @@ namespace MedFind
         public SearchForm()
         {
             InitializeComponent();
-            Session.Role = "Patient"; Session.UserId = 1001; Session.AreaId = 1;   // TEST ONLY, remove in week 12
+            Session.Role = "Patient"; Session.UserId = 1000; Session.AreaId = 1;   // TEST ONLY, remove in week 12
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -192,6 +193,7 @@ namespace MedFind
                 // Clear any message left over from the previous search.
                 label5.Text = "";
             }
+            notifBtn.Visible = (stock.Rows.Count == 0 && areaId != null);
         }
 
         private void LoadAlternatives(int medicineId)
@@ -280,7 +282,25 @@ namespace MedFind
 
         private void button4_Click(object sender, EventArgs e) //temp test
         {
-            new MyReservationsForm().ShowDialog();
+            new AlertsForm().ShowDialog();
+        }
+
+        private void notifBtn_Click(object sender, EventArgs e)
+        {
+            if (Session.IsGuest)
+            {
+                MessageBox.Show("Log in or sign up to get notified.");
+                return;
+            }
+            int areaId = Convert.ToInt32(comboBox1.SelectedValue);
+
+            int canAddAlert = ctrl.AddAlert(currentMedicineId, areaId);
+
+            if (canAddAlert == 0)
+                MessageBox.Show("You already asked to be notified about this medicine in this area.");
+            else
+                MessageBox.Show("Done. You'll see it under Notifications when " +
+                                 currentMedicineName + " is back in stock in this area.");
         }
     }
 }

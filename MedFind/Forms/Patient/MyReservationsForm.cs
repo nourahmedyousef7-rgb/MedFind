@@ -61,5 +61,30 @@ namespace MedFind
 
             LoadReservations();
         }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.CurrentRow == null)
+            {
+                MessageBox.Show("Select a reservation to rate.");
+                return;
+            }
+            int id = Convert.ToInt32(dataGridView1.CurrentRow.Cells["reservation_id"].Value);
+
+            // only collected reservations that haven't been rated yet
+            DataTable canRate = ctrl.GetReservationsToRate();
+            DataRow found = null;
+            foreach (DataRow r in canRate.Rows)
+                if ((int)r["reservation_id"] == id) found = r;
+
+            if (found == null)
+            {
+                MessageBox.Show("You can rate a reservation once, after you've collected it.");
+                return;
+            }
+
+            RateForm f = new RateForm(id, found["medicine"].ToString(), found["pharmacy"].ToString());
+            f.ShowDialog();
+        }
     }
 }
