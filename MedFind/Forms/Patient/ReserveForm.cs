@@ -46,8 +46,5 @@ namespace MedFind
                "Pick up within 24 hours.";
         }
 
-
-
-        // TODO: add event handlers here; all SQL goes in PatientController
     }
 }

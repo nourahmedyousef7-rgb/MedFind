@@ -278,6 +278,5 @@ namespace MedFind
             LoadStock(currentMedicineId, currentMedicineName); //refresh since 'available' goes down
         }
 
-        // TODO: add event handlers here; all SQL goes in PatientController
     }
 }
