@@ -61,6 +61,7 @@ namespace MedFind
             f.TopLevel = false;
             f.FormBorderStyle = FormBorderStyle.None;
             f.Dock = DockStyle.Fill;
+            f.AutoScroll = true;          //Scrollbars appear if the screen is bigger than the panel
             f.FormClosed += OnPrevClosed;
             pnlContent.Controls.Add(f);
             f.Show();
