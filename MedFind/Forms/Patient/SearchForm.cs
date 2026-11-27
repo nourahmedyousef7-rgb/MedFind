@@ -15,6 +15,7 @@ namespace MedFind
         public SearchForm()
         {
             InitializeComponent();
+            Session.Role = "Patient"; Session.UserId = 1001; Session.AreaId = 1;   // TEST ONLY, remove in week 12
         }
 
         private void button1_Click(object sender, EventArgs e)

@@ -108,7 +108,7 @@ namespace MedFind
 
                 Db.Execute(con, tx, resInsertion,
                     Db.P("@pat", Session.UserId), Db.P("@p", pharmacyId),
-                    Db.P("@m", medicineId), Db.P("@b", chosenBatch), Db.P("@q", qty),
+                    Db.P("@m", medicineId), Db.P("@b", chosenBatch),
                     Db.P("@q", qty), Db.P("@d", DateTime.Now.AddHours(24)));
 
                 resIdSelection = "SELECT MAX(reservation_id) FROM Reservation " +
