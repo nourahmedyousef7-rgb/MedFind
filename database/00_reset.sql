@@ -1,4 +1,6 @@
---00_reset.sq1: Wipes and Rebuilds the database
+-- 00_reset.sql: wipes and rebuilds the database
+USE master;
+GO
 IF DB_ID('MedFind') IS NOT NULL
 BEGIN
 	ALTER DATABASE MedFind SET SINGLE_USER WITH ROLLBACK IMMEDIATE;

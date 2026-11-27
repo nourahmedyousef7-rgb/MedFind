@@ -90,9 +90,15 @@ INSERT INTO Medicine(medicine_id, name,ingredient_id,strength,form,requires_pres
  SET IDENTITY_INSERT Medicine OFF;
  GO
 
- -- ADMINS
+ -- REORDER LEVELS (low-stock threshold per medicine; the rest keep the default 5)
+UPDATE Medicine SET reorder_level = 15 WHERE medicine_id IN (1, 2, 4, 5, 6, 7);          -- common painkillers
+UPDATE Medicine SET reorder_level = 10 WHERE medicine_id IN (14, 15, 16, 17, 18, 19, 20, 21,
+                                                             29, 30, 31, 32, 33, 39);      -- chronic medicines
+GO
+
+ -- ADMINS (first admin only; password Admin@123, stored as its PBKDF2 hash)
 SET IDENTITY_INSERT [User] ON;
-INSERT INTO [User] (user_id, username, password, role) VALUES
- (1, 'admin',  'Admin@123', 'Admin');
+INSERT INTO [User] (user_id, username, password_hash, role) VALUES
+ (1, 'admin', 'PBKDF2$10000$AQIDBAUGBwgJCgsMDQ4PEA==$GKP4+wiBqheRLm/5t9mhnv0QNaYDJnz8msfJiQNEr+8=', 'Admin');
 SET IDENTITY_INSERT [User] OFF;
 GO
