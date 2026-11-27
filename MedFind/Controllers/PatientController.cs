@@ -199,12 +199,36 @@ namespace MedFind
         // Collected reservations that have no rating yet
         public DataTable GetReservationsToRate()
         {
-            throw new NotImplementedException();
+            string query = "SELECT R.reservation_id, M.name AS medicine, P.name AS pharmacy " +
+                           "FROM Reservation R, Medicine M, Pharmacy P " +
+                           "WHERE R.medicine_id = M.medicine_id " +
+                           "  AND R.medicine_id = M.medicine_id " +
+                           "  AND R.pharmacy_id = P.pharmacy_id " +
+                           "  AND R.patient_id = @pat " +
+                           "  AND R.status = 'Collected' " +
+                           "  AND NOT EXISTS (SELECT * FROM Rating T " +
+                                             "WHERE T.reservation_id = R.reservation_id)";
+            return Db.Query(query, Db.P("@pat", Session.UserId));
         }
 
         public int AddRating(int reservationId, int stars, string comment)
         {
-            throw new NotImplementedException();
+            string checkCanBeRated =
+                "SELECT COUNT(*) FROM Reservation R " +
+                "WHERE R.reservation_id = @id AND R.patient_id = @pat AND R.status = 'Collected' " +
+                "  AND NOT EXISTS (SELECT * FROM Rating T WHERE T.reservation_id = R.reservation_id)";
+
+            int allowed = (int)Db.Scalar(checkCanBeRated,
+                Db.P("@id", reservationId), Db.P("@pat", Session.UserId));
+
+            if (allowed == 0) return 0;
+
+            string ratingInsertion =
+                "INSERT INTO Rating (reservation_id, stars, comment)" +
+                "VALUES (@id, @stars, @comment)";
+
+            return Db.Execute(ratingInsertion,
+                              Db.P("@id", reservationId), Db.P("@stars", stars), Db.P("@comment", comment));
         }
 
         // ---------- Areas screen (admin) ----------
