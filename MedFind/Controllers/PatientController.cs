@@ -3,6 +3,7 @@
 // Forms call these methods; this class talks to the database only through Db.
 using System;
 using System.Data;
+using System.Runtime.Remoting.Messaging;
 
 namespace MedFind
 {
@@ -295,19 +296,66 @@ namespace MedFind
 
         // ---------- Areas screen (admin) ----------
 
-        public int AddArea(string name, string city)
+        public DataTable GetAreaList()
         {
-            throw new NotImplementedException();
+            string query = "SELECT area_id, name, city FROM Area ORDER BY city, name";
+            return Db.Query(query);
+        }
+        
+        public string AddArea(string name, string city) //returned string because there are several failing reasons
+        {
+            string countDups = "SELECT COUNT(*) FROM Area WHERE name = @nm AND city = @c";
+            int dubCount = (int)Db.Scalar(countDups, Db.P("@nm", name), Db.P("@c", city));
+            if (dubCount > 0)
+                return "This area already exists in " + city + ".";
+          
+                string add = "INSERT INTO Area (name, city) VALUES (@nm, @c)";
+                int rowsaffected = Db.Execute(add, Db.P("@nm", name), Db.P("@c", city));
+                if (rowsaffected != 1)
+                    return "Couldn't add the area.";
+      
+            return null;
         }
 
-        public int UpdateArea(int areaId, string name, string city)
+        public string UpdateArea(int areaId, string name, string city)
         {
-            throw new NotImplementedException();
+            string countDups = "SELECT COUNT(*) FROM Area WHERE name = @nm AND city = @c AND area_id <> @a";
+            int dubCount = (int)Db.Scalar(countDups, Db.P("@nm", name), Db.P("@c", city), Db.P("@a", areaId));
+            if (dubCount > 0)
+                return "Another area already has the same name in " + city + ".";
+
+            string update = "UPDATE Area SET name = @n, city = @c " +
+                            "WHERE area_id = @a";
+            int rowsaffected = Db.Execute(update, Db.P("@n", name), Db.P("@c", city), Db.P("@a", areaId));
+            if (rowsaffected != 1)
+                return "Area not found.";
+
+            return null;
         }
 
-        public int DeleteArea(int areaId)
+        public string DeleteArea(int areaId)
         {
-            throw new NotImplementedException();
+            // an area can't be deleted while users, pharmacies or alerts still point to it
+            //SQL constraints already handels that but we do this check so that the admin gets a msg instead of an exception
+
+            int users = (int)Db.Scalar("SELECT COUNT(*) FROM [User] WHERE area_id = @a", Db.P("@a", areaId));
+            int pharmacies = (int)Db.Scalar("SELECT COUNT(*) FROM Pharmacy WHERE area_id = @a", Db.P("@a", areaId));
+            int alerts = (int)Db.Scalar("SELECT COUNT(*) FROM AvailabilityAlert WHERE area_id = @a", Db.P("@a", areaId));
+
+            if (users + pharmacies + alerts > 0)
+                return "This area is in use and hence cannot be deleted.";
+
+            string deletion = "DELETE FROM Area WHERE area_id = @a";
+            int rowsaffected = Db.Execute(deletion, Db.P("@a", areaId));
+            if (rowsaffected != 1)
+                return "Area not found.";
+
+            return null;
+        }
+
+        public DataTable GetCities()
+        {
+            return Db.Query("SELECT DISTINCT city FROM Area ORDER BY city");
         }
 
         // ---------- Alternatives linking screen (admin) ----------
