@@ -436,9 +436,29 @@ namespace MedFind
 
         // ---------- Report R2 ----------
 
-        public DataTable GetMostReservedMedicines()
+        //       19 Nov 00:00 ─────────── 19 Nov 17:30 ─────────── 20 Nov 00:00
+        //    ↑                         ↑                        ↑
+        //"<= 19 Nov" stops here    reservation           "< toNext" stops here
+
+        // Top 10 medicines by number of reservations between two dates (both days included)
+        public DataTable GetMostReservedMedicines(DateTime from, DateTime to)
         {
-            throw new NotImplementedException();
+            // "to" must include that whole day, so we compare with the start of the next day
+            DateTime toNext = to.Date.AddDays(1);
+
+            string query = "SELECT M.name, M.strength, M.form, COUNT(*) AS reservations, SUM(R.quantity) AS units " +
+                   "FROM Reservation R, Medicine M " +
+                   "WHERE R.medicine_id = M.medicine_id " +
+                   "AND R.created_at >= @from AND R.created_at < @toNext " +
+                   "GROUP BY M.name, M.strength, M.form " +
+                   "ORDER BY COUNT(*) DESC";
+            DataTable t = Db.Query(query, Db.P("@from", from.Date), Db.P("@toNext", toNext));
+
+            // keep only the first 10 rows
+            while (t.Rows.Count > 10)
+                t.Rows.RemoveAt(10); //deletes the row at position 10 which is the 11th row
+
+            return t;
         }
     }
 }

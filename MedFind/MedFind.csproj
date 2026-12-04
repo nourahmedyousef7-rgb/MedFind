@@ -35,6 +35,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -231,6 +232,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Patient\RateForm.resx">
       <DependentUpon>RateForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Patient\ReportR2Form.resx">
+      <DependentUpon>ReportR2Form.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Patient\ReserveForm.resx">
       <DependentUpon>ReserveForm.cs</DependentUpon>

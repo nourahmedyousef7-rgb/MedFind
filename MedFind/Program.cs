@@ -18,9 +18,9 @@ namespace MedFind
             Application.SetCompatibleTextRenderingDefault(false);
 
             // TEMP: pretend the admin is logged in until Kareem finishes LoginForm. Remove before committing.
-            //Session.UserId = 1;
-            //Session.Username = "admin";
-            //Session.Role = "Admin";
+            Session.UserId = 1;
+            Session.Username = "admin";
+            Session.Role = "Admin";
 
             Application.Run(new MainForm());
         }
