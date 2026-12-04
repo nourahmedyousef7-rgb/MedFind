@@ -212,6 +212,12 @@
     <EmbeddedResource Include="Forms\Account\MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Distributor\IncomingOrdersForm.resx">
+      <DependentUpon>IncomingOrdersForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Distributor\ProductsForm.resx">
+      <DependentUpon>ProductsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Patient\AlertsForm.resx">
       <DependentUpon>AlertsForm.cs</DependentUpon>
     </EmbeddedResource>
