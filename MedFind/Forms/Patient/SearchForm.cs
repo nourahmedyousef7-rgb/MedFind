@@ -57,7 +57,9 @@ namespace MedFind
 
             if (meds.Rows.Count ==0)
             {
-                dataGridView2.DataSource = null;         
+                dataGridView2.DataSource = null;
+                dataGridView3.DataSource = null;   //clear old alternatives
+                notifBtn.Visible = false;          //no medicine chosen anymore
                 label4.Text = "Pharmacies with stock";
                 label5.Text = "";
                 MessageBox.Show("No medicines found.");
