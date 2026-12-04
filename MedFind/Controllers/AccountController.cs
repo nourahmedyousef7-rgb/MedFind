@@ -65,10 +65,6 @@ namespace MedFind
         {
             return (int)Db.Scalar("SELECT COUNT(*) FROM [User] WHERE username = @u", Db.P("@u", username)) > 0;
         }
-        public void Logout()
-        {
-            throw new NotImplementedException();
-        }
 
         public string ChangePassword(string oldPassword, string newPassword)
         {
@@ -203,45 +199,73 @@ namespace MedFind
 
         public DataTable GetIngredients()
         {
-            throw new NotImplementedException();
+            return Db.Query("SELECT ingredient_id, name FROM ActiveIngredient ORDER BY name");
         }
 
-        public int AddIngredient(string name)
+        public bool AddIngredient(string name)
         {
-            throw new NotImplementedException();
+            int n = (int)Db.Scalar(
+                "SELECT COUNT(*) FROM ActiveIngredient WHERE name = @n", Db.P("@n", name));
+            if (n > 0)
+                return false;
+            Db.Execute("INSERT INTO ActiveIngredient (name) VALUES (@n)", Db.P("@n", name));
+            return true;
         }
 
-        public DataTable GetCatalog()
+        public DataTable GetCatalog(string search)
         {
-            throw new NotImplementedException();
+            return Db.Query(
+                "SELECT M.medicine_id AS id, M.name, I.name AS ingredient, M.strength, M.form," +
+                 "M.requires_prescription, M.in_shortage, M.reorder_level " +
+                 "FROM Medicine M, ActiveIngredient I " +
+                 "WHERE M.ingredient_id = I.ingredient_id AND M.name LIKE @s " +
+                 "ORDER BY M.name",
+                 Db.P("@s", "%" + search + "%"));
         }
 
         public int AddMedicine(string name, int ingredientId, string strength,
-                               string form, bool requiresPrescription)
+                               string form, bool r,bool shortage, int reorder)
         {
-            throw new NotImplementedException();
+            return Db.Execute(
+                "INSERT INTO MEDICINE(name,ingredient_id,strength,form,requires_prescription," +
+                "in_shortage,reorder_level) " +
+                "VALUES(@n,@i,@s,@f,@r,@sh,@ro)",
+                Db.P("@n", name), Db.P("@i", ingredientId), Db.P("@s", strength),
+                Db.P("@f", form), Db.P("@r", r), Db.P("@sh", shortage), Db.P("@ro", reorder));
         }
 
         public int UpdateMedicine(int medicineId, string name, int ingredientId,
-                                  string strength, string form, bool requiresPrescription)
+                                  string strength, string form, bool r, bool shortage, int reorder)
         {
-            throw new NotImplementedException();
+            return Db.Execute(
+               "UPDATE Medicine SET name = @n, ingredient_id = @i, strength = @s, form = @f, " +
+               "requires_prescription = @rx, in_shortage = @sh, reorder_level = @r " +
+               "WHERE medicine_id = @id",
+               Db.P("@n", name), Db.P("@i", ingredientId), Db.P("@s", strength),
+               Db.P("@f", form), Db.P("@rx", r), Db.P("@sh", shortage),
+               Db.P("@r", reorder), Db.P("@id", medicineId));
         }
 
         public int DeleteMedicine(int medicineId)
         {
-            throw new NotImplementedException();
-        }
-
-        public int SetShortage(int medicineId, bool inShortage)
-        {
-            throw new NotImplementedException();
+            return Db.Execute("DELETE FROM Medicine WHERE medicine_id = @id", Db.P("@id", medicineId));
         }
 
         // Medicines in shortage with how many pharmacies still have them
         public DataTable GetShortageList()
         {
-            throw new NotImplementedException();
+            return Db.Query("SELECT M.name AS medicine, M.strength, COUNT(*) AS pharmacies " +
+                            "FROM Medicine M, PharmacyAvailability S, Pharmacy P " +
+                            "WHERE M.in_shortage = 1 AND M.medicine_id = S.medicine_id " +
+                            "AND S.pharmacy_id = P.pharmacy_id AND P.approved = 1 " +
+                            "GROUP BY M.medicine_id,M.name,M.strength " +
+                            "UNION " +
+                            "SELECT M.name, M.strength, 0 " +
+                            "FROM Medicine M " +
+                            "WHERE M.in_shortage = 1 AND NOT EXISTS (" +
+                            "SELECT * FROM PharmacyAvailability S, Pharmacy P " +
+                            "WHERE S.medicine_id = M.medicine_id AND S.pharmacy_id = P.pharmacy_id AND P.approved = 1) " +
+                            "ORDER BY pharmacies,medicine");
         }
 
         // ---------- Approvals ----------
