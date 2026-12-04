@@ -4,6 +4,8 @@
 using System;
 using System.Data;
 using System.Runtime.Remoting.Messaging;
+using System.Security.Policy;
+using static System.Windows.Forms.LinkLabel;
 
 namespace MedFind
 {
@@ -360,25 +362,76 @@ namespace MedFind
 
         // ---------- Alternatives linking screen (admin) ----------
 
+        // All medicines for the dropdown; "display" is the text the admin sees
         public DataTable GetMedicines()
         {
-            throw new NotImplementedException();
+            string query = "SELECT M.medicine_id, M.name + ' ' + M.strength + ' (' + I.name + ')' AS display " +
+                   "FROM Medicine M, ActiveIngredient I " +
+                   "WHERE M.ingredient_id = I.ingredient_id " +
+                   "ORDER BY M.name";
+            return Db.Query(query);
         }
 
-        // Medicines with the same ingredient and strength, not yet linked
+        // Medicines already linked as alternatives to this one (top grid)
+        public DataTable GetLinkedAlternatives(int medicineId)
+        {
+            string query = "SELECT M.medicine_id, M.name, I.name AS ingredient, M.strength, M.form " +
+                           "FROM MedicineAlternative X, Medicine M, ActiveIngredient I " +
+                           "WHERE X.alternative_id = M.medicine_id " +
+                           "AND M.ingredient_id = I.ingredient_id " +
+                           "AND X.medicine_id = @m " +
+                           "ORDER BY M.name";
+            return Db.Query(query, Db.P("@m", medicineId));
+        }
+
+        // Medicines with the same ingredient and strength, not itself, not linked yet (bottom grid)
         public DataTable GetPossibleAlternatives(int medicineId)
         {
-            throw new NotImplementedException();
+            string query = "SELECT M.medicine_id, M.name, I.name AS ingredient, M.strength, M.form " +
+                           "FROM Medicine M, Medicine B, ActiveIngredient I " +
+                           "WHERE B.medicine_id = @m " + // B = the chosen medicine
+                           "AND M.ingredient_id = B.ingredient_id " + // same active ingredient
+                           "AND M.strength = B.strength " + // same strength
+                           "AND M.medicine_id <> B.medicine_id " + // not itself
+                           "AND M.ingredient_id = I.ingredient_id " +
+                           "AND NOT EXISTS (SELECT * " +
+                                             "FROM MedicineAlternative X " +
+                                             "WHERE X.medicine_id = @m " +
+                                             "AND X.alternative_id = M.medicine_id) " + // not already linked
+                           "ORDER BY M.name";
+            return Db.Query(query, Db.P("@m", medicineId));
         }
 
+        // Links both directions in one statement; 0 if they were already linked
         public int LinkAlternative(int medicineId, int alternativeId)
         {
-            throw new NotImplementedException();
+            int linkedCount = (int)Db.Scalar("SELECT COUNT(*) FROM MedicineAlternative " +
+                                "WHERE medicine_id = @a AND alternative_id = @b",
+                                Db.P("@a", medicineId), Db.P("@b", alternativeId));
+
+            if (linkedCount > 0)
+                return 0; //no link added since already exists
+
+            //otherwise insert 2 rows (1 for each direction)
+            string insert = "INSERT INTO MedicineAlternative (medicine_id, alternative_id) " +
+                   "VALUES (@a, @b), (@b, @a)";
+            int rows = Db.Execute(insert, Db.P("@a", medicineId), Db.P("@b", alternativeId));
+            return rows;
+
         }
 
         public int UnlinkAlternative(int medicineId, int alternativeId)
         {
-            throw new NotImplementedException();
+            //delete both directions in one statement
+            string delete = "DELETE FROM MedicineAlternative " +
+                            "WHERE (medicine_id = @a AND alternative_id = @b) " +
+                            "   OR (medicine_id = @b AND alternative_id = @a)";
+            int rows = Db.Execute(delete, Db.P("@a", medicineId), Db.P("@b", alternativeId));
+            return rows;   // = 2 means unlinked and = 0 means they weren't linked
+
+            //In the form I check > 0 rather than == 2 for Unlink so that if
+            //bad data ever left only one direction (rows = 1), that one row
+            //still gets removed, and that's a success.
         }
 
         // ---------- Report R2 ----------
