@@ -272,41 +272,87 @@ namespace MedFind
 
         public DataTable GetPendingPharmacies()
         {
-            throw new NotImplementedException();
+            return Db.Query(
+                "SELECT P.pharmacy_id AS id, P.name, P.address, A.name AS area, P.phone " +
+                "FROM Pharmacy P, Area A " +
+                "WHERE P.area_id = A.area_id AND P.approved = 0 " +
+                "ORDER BY P.name");
         }
 
         public DataTable GetPendingDistributors()
         {
-            throw new NotImplementedException();
+            return Db.Query(
+                "SELECT D.user_id AS id, D.company_name, U.username, D.phone " +
+                "FROM Distributor D, [User] U " +
+                "WHERE D.user_id = U.user_id AND D.approved = 0 " +
+                "ORDER BY D.company_name");
+        }
+
+        public DataTable GetPendingPharmacists()
+        {
+            return Db.Query(
+                "SELECT S.user_id AS id, S.full_name, U.username, P.name AS pharmacy, A.name AS area " +
+                "FROM Pharmacist S, [User] U, Pharmacy P, Area A " +
+                "WHERE S.user_id = U.user_id AND S.pharmacy_id = P.pharmacy_id " +
+                "AND P.area_id = A.area_id AND S.approved = 0 " +
+                "ORDER BY S.full_name");
         }
 
         // approved: 1 = approve, 2 = reject
         public int SetPharmacyApproval(int pharmacyId, int approved)
         {
-            throw new NotImplementedException();
+            return Db.Execute(
+                "UPDATE Pharmacy SET approved = @a WHERE pharmacy_id = @id AND approved = 0",
+                Db.P("@a", approved), Db.P("@id", pharmacyId));
         }
 
         public int SetDistributorApproval(int distributorId, int approved)
         {
-            throw new NotImplementedException();
+            return Db.Execute(
+                "UPDATE Distributor SET approved = @a WHERE user_id = @id AND approved = 0",
+                Db.P("@a", approved), Db.P("@id", distributorId));
         }
 
+        public int SetPharmacistApproval(int pharmacistId, int approved)
+        {
+            return Db.Execute(
+                "UPDATE Pharmacist SET approved = @a WHERE user_id = @id AND approved = 0",
+                Db.P("@a", approved), Db.P("@id", pharmacistId));
+        }
         // ---------- User management ----------
 
-        public DataTable GetUsersByRole(string role)
+        public DataTable GetUsersByRole()
         {
-            throw new NotImplementedException();
+            return Db.Query(
+               "SELECT U.user_id AS id, U.username, U.role, A.name AS area, U.active " +
+               "FROM [User] U, Area A " +
+               "WHERE U.area_id = A.area_id " +
+               "UNION " +
+               "SELECT U.user_id, U.username, U.role, NULL, U.active " +
+               "FROM [User] U " +
+               "WHERE U.area_id IS NULL " +
+               "ORDER BY role, username");
         }
 
-        public bool CreateAdmin(string username, string password)
+        public int CreateAdmin(string username, string password)
         {
-            throw new NotImplementedException();
+            int taken = (int)Db.Scalar(
+                "SELECT COUNT(*) FROM [User] WHERE username = @u", Db.P("@u", username));
+            if (taken > 0) 
+                return 0;
+
+            return Db.Execute(
+                "INSERT INTO [User] (username, password_hash, role) VALUES (@u, @h, 'Admin')",
+                Db.P("@u", username), Db.P("@h", PasswordHasher.Hash(password)));
         }
 
         // Not allowed on the logged-in admin
         public int SetUserActive(int userId, bool active)
         {
-            throw new NotImplementedException();
+            if (userId == Session.UserId)
+                return 0;
+            return Db.Execute(
+                "UPDATE [User] SET active = @a WHERE user_id = @id", Db.P("@a", active), Db.P("@id", userId));
         }
     }
 }
