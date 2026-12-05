@@ -9,6 +9,12 @@ namespace MedFind
 {
     public class PharmacistController
     {
+        public class ReceivedItem
+        {
+            public int MedicineId;
+            public decimal Price;
+            public DateTime Expiry;
+        }
         // helper functions
         DataTable GetLowStock()
         {
@@ -74,7 +80,7 @@ namespace MedFind
             }
             return t;
         }
-        
+
         // gets a list of all medicine offered
         public DataTable GetMedicines()
         {
@@ -178,14 +184,57 @@ namespace MedFind
 
         public int RejectReservation(int reservationId)
         {
-            throw new NotImplementedException();
+            return Db.Execute(
+               "UPDATE Reservation SET status = 'Rejected' " +
+               "WHERE reservation_id = @r AND pharmacy_id = @p " +
+               "AND status = 'Active' AND deadline > GETDATE()",
+               Db.P("@r", reservationId), Db.P("@p", PharmacyId));
         }
 
         // Transaction: mark collected, deduct stock, save prescription if needed
         public bool CollectReservation(int reservationId, int medicineId, int quantity,
                                        string doctorName, DateTime? prescriptionDate)
         {
-            throw new NotImplementedException();
+            int resId = reservationId;
+            string doctor = doctorName;
+            DateTime? rxDate = prescriptionDate;
+            // Step 1: which batch and how many boxes, and does the medicine need a prescription
+            DataTable t = Db.Query(
+                "SELECT R.medicine_id, R.batch_no, R.quantity, M.requires_prescription " +
+                "FROM Reservation R, Medicine M " +
+                "WHERE R.medicine_id = M.medicine_id " +
+                "AND R.reservation_id = @r AND R.pharmacy_id = @p",
+                Db.P("@r", resId), Db.P("@p", PharmacyId));
+            if (t.Rows.Count == 0) return false;
+            int medId = (int)t.Rows[0]["medicine_id"];
+            int batch = (int)t.Rows[0]["batch_no"];
+            int qty = (int)t.Rows[0]["quantity"];
+            bool rx = (bool)t.Rows[0]["requires_prescription"];
+            if (medId != medicineId || qty != quantity) return false;   // stale or wrong values from the form
+
+            bool hasRx = !string.IsNullOrWhiteSpace(doctor) && rxDate.HasValue;
+            if (rx && !hasRx) return false;           // cannot collect without a prescription
+
+            // Step 2: both updates (and the prescription row) in one transaction
+            return Db.InTransaction((con, tx) =>
+            {
+                int a = Db.Execute(con, tx,
+                    "UPDATE Reservation SET status = 'Collected' " +
+                    "WHERE reservation_id = @r AND status = 'Active' AND deadline > GETDATE()",
+                    Db.P("@r", resId));
+                int b = Db.Execute(con, tx,
+                    "UPDATE BatchStock SET quantity = quantity - @q " +
+                    "WHERE pharmacy_id = @p AND medicine_id = @m AND batch_no = @b " +
+                    "AND quantity >= @q",
+                    Db.P("@q", qty), Db.P("@p", PharmacyId), Db.P("@m", medId), Db.P("@b", batch));
+                if (a == 0 || b == 0) return false;   // roll back
+                if (rx)
+                    Db.Execute(con, tx,
+                        "INSERT INTO Prescription (reservation_id, doctor_name, prescription_date) " +
+                        "VALUES (@r, @d, @dt)",
+                        Db.P("@r", resId), Db.P("@d", doctor.Trim()), Db.P("@dt", rxDate.Value.Date));
+                return true;                          // commit
+            });
         }
 
         // ---------- Supply orders ----------
@@ -193,24 +242,91 @@ namespace MedFind
         // Approved distributors that have this medicine
         public DataTable FindDistributors(int medicineId)
         {
-            throw new NotImplementedException();
+            return Db.Query(
+                 "SELECT D.user_id AS distributor_id, D.company_name, D.phone, P.available_qty " +
+                 "FROM Distributor D, DistributorProduct P, [User] U " +
+                 "WHERE D.user_id = P.distributor_id AND D.user_id = U.user_id " +
+                 "AND P.medicine_id = @m AND P.available_qty > 0 " +
+                 "AND D.approved = 1 AND U.active = 1 " +
+                 "ORDER BY P.available_qty DESC",
+            Db.P("@m", medicineId));
         }
 
         // Transaction: SupplyOrder + its items. Key = medicine_id, value = quantity
         public bool CreateOrder(int distributorId, Dictionary<int, int> items)
         {
-            throw new NotImplementedException();
+            if (items == null || items.Count == 0) return false;
+            foreach (var it in items) if (it.Value <= 0) return false;
+
+            return Db.InTransaction((con, tx) =>
+            {
+                Db.Execute(con, tx,
+                    "INSERT INTO SupplyOrder (pharmacy_id, distributor_id, order_date, status) " +
+                    "VALUES (@p, @d, GETDATE(), 'Pending')",
+                    Db.P("@p", PharmacyId), Db.P("@d", distributorId));
+                int newId = Convert.ToInt32(Db.Scalar(con, tx,
+                    "SELECT MAX(order_id) FROM SupplyOrder WHERE pharmacy_id = @p",
+                    Db.P("@p", PharmacyId)));
+                foreach (var it in items)
+                    Db.Execute(con, tx,
+                        "INSERT INTO SupplyOrderItem (order_id, medicine_id, quantity) VALUES (@o, @m, @q)",
+                        Db.P("@o", newId), Db.P("@m", it.Key), Db.P("@q", it.Value));
+                return true;
+            });
         }
 
         public DataTable GetMyOrders()
         {
-            throw new NotImplementedException();
+            return Db.Query(
+                "SELECT O.order_id, D.company_name AS distributor, O.order_date, " +
+                "O.delivery_date, O.received_date, O.status " +
+                "FROM SupplyOrder O, Distributor D " +
+                "WHERE O.distributor_id = D.user_id AND O.pharmacy_id = @p " +
+                "ORDER BY O.order_date DESC",
+                Db.P("@p", PharmacyId));
         }
 
         // Transaction: mark received, add quantities to stock
-        public bool ReceiveOrder(int orderId)
+        public bool ReceiveOrder(int orderId, List<ReceivedItem> received)
         {
-            throw new NotImplementedException();
+            if (received == null || received.Count == 0) return false;
+            foreach (var r in received)
+                if (r.Price < 0 || r.Expiry.Date <= DateTime.Today) return false;
+
+            return Db.InTransaction((con, tx) =>
+            {
+                int a = Db.Execute(con, tx,
+                    "UPDATE SupplyOrder SET status = 'Received', received_date = GETDATE() " +
+                    "WHERE order_id = @o AND pharmacy_id = @p AND status = 'Shipped'",
+                    Db.P("@o", orderId), Db.P("@p", PharmacyId));
+                if (a == 0) return false;             // not shipped, not ours, or already received
+
+                object count = Db.Scalar(con, tx,
+                    "SELECT COUNT(*) FROM SupplyOrderItem WHERE order_id = @o", Db.P("@o", orderId));
+                if (Convert.ToInt32(count) != received.Count) return false;
+
+                foreach (var r in received)
+                {
+                    object q = Db.Scalar(con, tx,
+                        "SELECT quantity FROM SupplyOrderItem WHERE order_id = @o AND medicine_id = @m",
+                        Db.P("@o", orderId), Db.P("@m", r.MedicineId));
+                    if (q == null || q == DBNull.Value) return false;   // medicine is not in this order
+
+                    object last = Db.Scalar(con, tx,
+                        "SELECT MAX(batch_no) FROM BatchStock " +
+                        "WHERE pharmacy_id = @p AND medicine_id = @m",
+                        Db.P("@p", PharmacyId), Db.P("@m", r.MedicineId));
+                    int newBatch = (last == null || last == DBNull.Value) ? 1 : Convert.ToInt32(last) + 1;
+
+                    int n = Db.Execute(con, tx,
+                        "INSERT INTO BatchStock (pharmacy_id, medicine_id, batch_no, quantity, price, expiry_date) " +
+                        "VALUES (@p, @m, @b, @q, @pr, @e)",
+                        Db.P("@p", PharmacyId), Db.P("@m", r.MedicineId), Db.P("@b", newBatch),
+                        Db.P("@q", Convert.ToInt32(q)), Db.P("@pr", r.Price), Db.P("@e", r.Expiry.Date));
+                    if (n != 1) return false;
+                }
+                return true;
+            });
         }
     }
 }
