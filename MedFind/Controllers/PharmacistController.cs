@@ -1,5 +1,4 @@
 // Controllers/PharmacistController.cs  - Mohamed (Member 3)
-// All SQL for the pharmacist screens. Uses Session.PharmacyId for the current pharmacy.
 // Forms call these methods; this class talks to the database only through Db.
 using System;
 using System.Collections.Generic;
@@ -7,14 +6,14 @@ using System.Data;
 
 namespace MedFind
 {
+    public class ReceivedItem
+    {
+        public int MedicineId;
+        public decimal Price;
+        public DateTime Expiry;
+    }
     public class PharmacistController
     {
-        public class ReceivedItem
-        {
-            public int MedicineId;
-            public decimal Price;
-            public DateTime Expiry;
-        }
         // helper functions
         DataTable GetLowStock()
         {
@@ -327,6 +326,56 @@ namespace MedFind
                 }
                 return true;
             });
+        }
+        
+        // extra helper functions added
+        // Medicines this pharmacy has nothing available of (feeds "Missing medicine" combo)
+        public DataTable GetMissingMedicines()
+        {
+            DataTable t = Db.Query(
+                "SELECT M.medicine_id, M.name, M.strength, M.form FROM Medicine M " +
+                "WHERE NOT EXISTS (SELECT * FROM PharmacyAvailability S " +
+                "WHERE S.pharmacy_id = @p AND S.medicine_id = M.medicine_id) " +
+                "ORDER BY M.name",
+                Db.P("@p", PharmacyId));
+            t.Columns.Add("display", typeof(string));
+            foreach (DataRow r in t.Rows)
+            {
+                string extra = (r["strength"].ToString() + " " + r["form"].ToString()).Trim();
+                r["display"] = extra == "" ? r["name"].ToString() : r["name"] + " (" + extra + ")";
+            }
+            return t;
+        }
+
+        // Approved, active distributors (feeds the "Distributor" combo)
+        public DataTable GetDistributors()
+        {
+            return Db.Query(
+                "SELECT D.user_id AS distributor_id, D.company_name " +
+                "FROM Distributor D, [User] U " +
+                "WHERE D.user_id = U.user_id AND D.approved = 1 AND U.active = 1 " +
+                "ORDER BY D.company_name");
+        }
+
+
+
+        // What one distributor can supply right now
+        public DataTable GetDistributorProducts(int distributorId)
+        {
+            DataTable t = Db.Query(
+                "SELECT M.medicine_id, M.name, M.strength, M.form, P.available_qty " +
+                "FROM DistributorProduct P, Medicine M " +
+                "WHERE P.medicine_id = M.medicine_id AND P.distributor_id = @d " +
+                "AND P.available_qty > 0 " +
+                "ORDER BY M.name",
+                Db.P("@d", distributorId));
+            t.Columns.Add("display", typeof(string));
+            foreach (DataRow r in t.Rows)
+            {
+                string extra = (r["strength"].ToString() + " " + r["form"].ToString()).Trim();
+                r["display"] = extra == "" ? r["name"].ToString() : r["name"] + " (" + extra + ")";
+            }
+            return t;
         }
     }
 }
