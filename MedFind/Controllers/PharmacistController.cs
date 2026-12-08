@@ -377,5 +377,22 @@ namespace MedFind
             }
             return t;
         }
+        public DataTable GetOrderItems(int orderId)
+        {
+            DataTable t = Db.Query(
+                "SELECT I.medicine_id, M.name, M.strength, M.form, I.quantity " +
+                "FROM SupplyOrderItem I, Medicine M, SupplyOrder O " +
+                "WHERE I.medicine_id = M.medicine_id AND I.order_id = O.order_id " +
+                "AND I.order_id = @o AND O.pharmacy_id = @p " +
+                "ORDER BY M.name",
+                Db.P("@o", orderId), Db.P("@p", PharmacyId));
+            t.Columns.Add("display", typeof(string));
+            foreach (DataRow r in t.Rows)
+            {
+                string extra = (r["strength"].ToString() + " " + r["form"].ToString()).Trim();
+                r["display"] = extra == "" ? r["name"].ToString() : r["name"] + " (" + extra + ")";
+            }
+            return t;
+        }
     }
 }

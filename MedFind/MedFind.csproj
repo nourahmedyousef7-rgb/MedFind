@@ -257,6 +257,9 @@
     <EmbeddedResource Include="Forms\Pharmacist\OrderForm.resx">
       <DependentUpon>OrderForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Pharmacist\PharmacyOrdersForm.resx">
+      <DependentUpon>PharmacyOrdersForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Pharmacist\PharmacyReservationsForm.resx">
       <DependentUpon>PharmacyReservationsForm.cs</DependentUpon>
     </EmbeddedResource>
