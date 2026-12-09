@@ -18,7 +18,7 @@ namespace MedFind
         private void InitializeComponent()
         {
             this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
+            this.lblRate = new System.Windows.Forms.Label();
             this.dgvHistory = new System.Windows.Forms.DataGridView();
             this.label3 = new System.Windows.Forms.Label();
             this.dgvMostOrdered = new System.Windows.Forms.DataGridView();
@@ -32,18 +32,18 @@ namespace MedFind
             this.label1.Font = new System.Drawing.Font("Segoe UI", 14F);
             this.label1.Location = new System.Drawing.Point(371, 9);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(185, 38);
+            this.label1.Size = new System.Drawing.Size(157, 32);
             this.label1.TabIndex = 0;
             this.label1.Text = "Order History";
             // 
-            // label2
+            // lblRate
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(373, 47);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(198, 28);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "On-time delivery rate";
+            this.lblRate.AutoSize = true;
+            this.lblRate.Location = new System.Drawing.Point(373, 47);
+            this.lblRate.Name = "lblRate";
+            this.lblRate.Size = new System.Drawing.Size(172, 23);
+            this.lblRate.TabIndex = 1;
+            this.lblRate.Text = "On-time delivery rate";
             // 
             // dgvHistory
             // 
@@ -63,7 +63,7 @@ namespace MedFind
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(316, 273);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(318, 28);
+            this.label3.Size = new System.Drawing.Size(274, 23);
             this.label3.TabIndex = 3;
             this.label3.Text = "Most ordered medications (top 10)";
             // 
@@ -81,13 +81,13 @@ namespace MedFind
             // 
             // OrderHistoryForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 28F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 23F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(900, 600);
             this.Controls.Add(this.dgvMostOrdered);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.dgvHistory);
-            this.Controls.Add(this.label2);
+            this.Controls.Add(this.lblRate);
             this.Controls.Add(this.label1);
             this.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.Name = "OrderHistoryForm";
@@ -104,7 +104,7 @@ namespace MedFind
         #endregion
 
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lblRate;
         private System.Windows.Forms.DataGridView dgvHistory;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.DataGridView dgvMostOrdered;
