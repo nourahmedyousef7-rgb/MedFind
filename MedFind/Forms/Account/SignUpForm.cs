@@ -54,7 +54,8 @@ namespace MedFind
             lblName.Text = isDistributor ? "Company Name:" : "Full Name: ";
             pnlPhone.Visible = !join;
             pnlArea.Visible = isPatient || newPharmacy;
-            pnlChoice.Visible = join;
+            pnlChoice.Visible = isPharmacist;
+            pnlJoin.Visible = join;
             pnlNew.Visible = newPharmacy;
         }
 

@@ -16,7 +16,6 @@ namespace MedFind
         public SearchForm()
         {
             InitializeComponent();
-            Session.Role = "Patient"; Session.UserId = 1000; Session.AreaId = 1;   // TEST ONLY, remove in week 12
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -58,7 +57,9 @@ namespace MedFind
 
             if (meds.Rows.Count ==0)
             {
-                dataGridView2.DataSource = null;         
+                dataGridView2.DataSource = null;
+                dataGridView3.DataSource = null;   //clear old alternatives
+                notifBtn.Visible = false;          //no medicine chosen anymore
                 label4.Text = "Pharmacies with stock";
                 label5.Text = "";
                 MessageBox.Show("No medicines found.");
@@ -278,11 +279,6 @@ namespace MedFind
             f.ShowDialog();
 
             LoadStock(currentMedicineId, currentMedicineName); //refresh since 'available' goes down
-        }
-
-        private void button4_Click(object sender, EventArgs e) //temp test
-        {
-            new ProfileForm().ShowDialog();
         }
 
         private void notifBtn_Click(object sender, EventArgs e)

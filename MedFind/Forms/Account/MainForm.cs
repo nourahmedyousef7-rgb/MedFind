@@ -169,7 +169,6 @@ namespace MedFind
                     AddMenu("Search");
                     AddMenu("My Reservations");
                     AddMenu("My Alerts");
-                    AddMenu("Alternatives");
                     AddMenu("Profile");
                     break;
 

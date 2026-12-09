@@ -15,6 +15,39 @@ namespace MedFind
             InitializeComponent();
         }
 
-        // TODO: add event handlers here; all SQL goes in AccountController
+        private void btnLogin_Click(object sender, EventArgs e)
+        {
+            string username = txtUsername.Text.Trim();
+            if( username == "" || txtPassword.Text == "")
+            {
+                MessageBox.Show("Please enter your username and password");
+                return;
+            }
+            string error;
+            try
+            {
+                error = ctrl.Login(username, txtPassword.Text);
+            }
+            catch
+            {
+                MessageBox.Show("Could not reach the database. Please try again.");
+                return;
+            }
+
+            if(error != null)
+            {
+                MessageBox.Show(error);
+                txtPassword.Clear();
+                txtPassword.Focus();
+                return;
+            }
+
+            Close();
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
     }
 }
