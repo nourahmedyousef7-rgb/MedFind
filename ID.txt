@@ -1,0 +1,12 @@
+CHS - Team 7
+Project: MedFind - Medicine Shortage Finder
+Course: CMPS202 Introduction to Database Systems
+Cairo University, Faculty of Engineering, Computer Engineering Department
+
+Name                              ID        Email                        Role
+--------------------------------  --------  ---------------------------  ----------------------------------------------
+Kareem Mohamed Abdelfatah Hafez   1250384   kareem.maf27@gmail.com       Accounts and administration
+Nour Ahmed Yousef Aly             1250391   nourahmedyousef7@gmail.com   Patient module, alternatives, areas, report R2,
+                                                                         GitHub repository and Visual Studio project
+Mohamed Hatem Eid Ali Hassaan     1250387   mohamedhatemali1@gmail.com   Pharmacist module and the schema report
+Eyad Mohamed Desoky Ibrahim       1250243   eyaddesoky42@gmail.com       Distributor module, reports R1, R3, R4, R5
