@@ -3,9 +3,6 @@
 // Forms call these methods; this class talks to the database only through Db.
 using System;
 using System.Data;
-using System.Runtime.Remoting.Messaging;
-using System.Security.Policy;
-using static System.Windows.Forms.LinkLabel;
 
 namespace MedFind
 {
@@ -19,7 +16,7 @@ namespace MedFind
             return Db.Query(query);
         }
 
-        // Search by brand or active ingredient; areaId null = all areas
+        // Search by brand or active ingredient
         public DataTable SearchMedicine(string text)
         {
             string query = "SELECT m.medicine_id, m.name, i.name AS ingredient, m.strength, m.form," +
