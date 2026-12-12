@@ -168,6 +168,9 @@ namespace MedFind
             // 
             // dgvStock
             // 
+            this.dgvStock.AllowUserToAddRows = false;
+            this.dgvStock.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvStock.BackgroundColor = System.Drawing.SystemColors.ButtonHighlight;
             this.dgvStock.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvStock.Location = new System.Drawing.Point(51, 263);
             this.dgvStock.Name = "dgvStock";
@@ -190,6 +193,9 @@ namespace MedFind
             // 
             // dgvWarnings
             // 
+            this.dgvWarnings.AllowUserToAddRows = false;
+            this.dgvWarnings.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvWarnings.BackgroundColor = System.Drawing.SystemColors.ButtonHighlight;
             this.dgvWarnings.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWarnings.Location = new System.Drawing.Point(19, 23);
             this.dgvWarnings.Name = "dgvWarnings";
@@ -208,6 +214,7 @@ namespace MedFind
             this.Name = "StockForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "MedFind - Stock";
+            this.Load += new System.EventHandler(this.StockForm_Load);
             this.BatchesTab.ResumeLayout(false);
             this.tabPage1.ResumeLayout(false);
             this.tabPage1.PerformLayout();

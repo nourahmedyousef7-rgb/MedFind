@@ -15,13 +15,17 @@ namespace MedFind
             InitializeComponent();
         }
 
-        private void tabPage1_Click(object sender, EventArgs e)
+        private void StockForm_Load(object sender, EventArgs e)
         {
             Session.Role = "Pharmacist"; Session.PharmacyId = 1;   // test line: delete in week 12
             cmbMedicine.DisplayMember = "display";
             cmbMedicine.ValueMember = "medicine_id";
             cmbMedicine.DataSource = ctrl.GetMedicines();
             LoadStock();
+        }
+        private void tabPage1_Click(object sender, EventArgs e)
+        {
+
         }
         private void LoadStock()
         {
@@ -91,6 +95,7 @@ namespace MedFind
         }
 
 
-        // TODO: add event handlers here; all SQL goes in PharmacistController
+
+
     }
 }

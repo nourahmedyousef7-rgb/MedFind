@@ -47,7 +47,7 @@ namespace MedFind
 
         private void PharmacyOrdersForm_Load(object sender, EventArgs e)
         {
-            
+            LoadOrders();
         }
 
         private void LoadItems()

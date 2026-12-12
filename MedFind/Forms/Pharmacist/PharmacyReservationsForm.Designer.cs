@@ -30,6 +30,9 @@ namespace MedFind
             // 
             // dgvReservations
             // 
+            this.dgvReservations.AllowUserToAddRows = false;
+            this.dgvReservations.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvReservations.BackgroundColor = System.Drawing.SystemColors.ButtonHighlight;
             this.dgvReservations.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvReservations.Location = new System.Drawing.Point(54, 282);
             this.dgvReservations.Name = "dgvReservations";
