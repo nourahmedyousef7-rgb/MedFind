@@ -1,9 +1,26 @@
 # MedFind - Medicine Shortage Finder
 
-CMPS202 database project, CHS Team 7. A Windows Forms application (C#, .NET Framework 4.8)
-on SQL Server that helps patients find and reserve medicines at nearby pharmacies, helps
-pharmacists manage batch stock and order from distributors, and helps distributors serve
-those orders.
+A Windows Forms application (C#, .NET Framework 4.8) on SQL Server, built as the team project for CMPS202 Introduction to Database Systems at Cairo University Faculty of Engineering (CHS Team 7, Fall 2026).
+
+Patients search for a medicine and see which pharmacies in their area have it, along with approved alternatives that have the same active ingredient and strength. They can reserve it for pickup, or set an alert for a medicine that is out of stock and get notified when it is back. Pharmacists manage batch stock and reservations and order from distributors. Distributors serve those orders, and admins run the catalog, approvals, and reports.
+
+<!-- Add a screenshot of the search screen here, e.g. ![Search screen](docs/search.png) -->
+
+## Features
+
+- **Guest:** search by brand name or active ingredient, filter by area, see availability, price range, pharmacy rating, and alternatives
+- **Patient:** reserve for pickup (held 24 hours), view and cancel reservations, availability alerts with notifications, rate a pharmacy after collecting
+- **Pharmacist:** register a new pharmacy or join an existing one; stock kept per batch with its own price and expiry date; collect or reject reservations; order from distributors and receive deliveries as new batches; low-stock and expiry warnings
+- **Distributor:** product list, accept or reject orders, ship, order history and on-time rate
+- **Admin:** medicine catalog, shortage flags and alternatives, approvals, account management, areas, and five reports with charts
+
+## Design
+
+- 17 tables and 3 views (`AvailableStock`, `PharmacyAvailability`, `PharmacyRating`)
+- Stock is stored per batch, and each reservation takes from the batch that expires first and has enough boxes free
+- Multi-step operations (sign up, reserve, collect, order, receive, ship) run as transactions
+- Three layers: forms, one controller per module holding its SQL, and a shared `Db` class with parameterized queries
+- Passwords stored as salted PBKDF2 (SHA-256) hashes
 
 ## Requirements
 
@@ -53,3 +70,12 @@ Open `MedFind\MedFind.slnx` in Visual Studio and press Start.
 Every sample user has the password `Test@123`. Passwords are stored as salted PBKDF2 hashes,
 never as plain text. Some sample pharmacists and pharmacies are deliberately pending or
 rejected, so they cannot log in until the admin approves them.
+
+## Team
+
+| Member | Part |
+|---|---|
+| Kareem Mohamed | Accounts and administration, database scripts, shared data layer |
+| Nour Ahmed | Patient module, availability alerts, ratings, alternatives, areas, most-reserved report |
+| Mohamed Hatem | Pharmacist module |
+| Eyad Desoky | Distributor module and reports |
